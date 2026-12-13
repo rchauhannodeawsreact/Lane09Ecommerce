@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lane Nine — Admin</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+  :root{
+    --court:#15150F; --court-2:#1E1F17; --court-3:#26271E;
+    --chalk:#EDEAE0; --chalk-dim:#A6A395;
+    --track:#D8432A; --track-bright:#F0603F;
+    --turf:#4C7A52; --lane:#E7B93C;
+    --line: rgba(237,234,224,0.12);
+    --ok:#4C7A52; --warn:#E7B93C; --bad:#D8432A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--court);color:var(--chalk);font-family:'Work Sans',sans-serif;min-height:100vh;display:flex}
+  .display{font-family:'Anton',sans-serif;text-transform:uppercase;letter-spacing:.5px}
+  .mono{font-family:'IBM Plex Mono',monospace}
+
+  /* Login */
+  #login-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--court);z-index:100}
+  #login-screen.hidden{display:none}
+  .login-card{background:var(--court-2);border:1px solid var(--line);border-radius:12px;padding:36px;width:100%;max-width:400px}
+  .login-card h1{font-size:28px;margin-bottom:4px}
+  .login-card p{color:var(--chalk-dim);font-size:13px;margin-bottom:24px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--chalk-dim);margin-bottom:6px}
+  .field input,.field select,.field textarea{
+    width:100%;background:var(--court);border:1px solid var(--line);color:var(--chalk);
+    border-radius:6px;padding:10px 12px;font-family:inherit;font-size:14px;outline:none
+  }
+  .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--track)}
+  .field textarea{min-height:80px;resize:vertical}
+  .btn{
+    background:var(--track);color:var(--chalk);border:none;border-radius:6px;padding:11px 18px;
+    font-family:inherit;font-weight:600;font-size:13px;cursor:pointer;transition:background .15s
+  }
+  .btn:hover{background:var(--track-bright)}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--chalk)}
+  .btn.ghost:hover{border-color:var(--track)}
+  .btn.sm{padding:7px 12px;font-size:12px}
+  .btn.ok{background:var(--ok)}
+  .btn.warn{background:var(--warn);color:#15150F}
+  .btn.bad{background:var(--bad)}
+  .btn.block{width:100%}
+  .err{color:var(--track);font-size:13px;margin-top:10px;min-height:18px}
+
+  /* Shell */
+  #app{display:none;width:100%;min-height:100vh}
+  #app.show{display:flex}
+  aside{
+    width:220px;background:var(--court-2);border-right:1px solid var(--line);
+    padding:20px 0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;flex-shrink:0
+  }
+  .aside-brand{padding:0 18px 20px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .aside-brand .mark{font-size:18px;color:var(--track)}
+  .aside-brand .sub{font-size:10px;color:var(--chalk-dim);letter-spacing:1.5px;margin-top:2px}
+  nav a{
+    display:block;padding:10px 18px;color:var(--chalk-dim);text-decoration:none;font-size:13px;font-weight:500;
+    border-left:3px solid transparent;transition:all .15s
+  }
+  nav a:hover{color:var(--chalk);background:rgba(237,234,224,0.03)}
+  nav a.active{color:var(--chalk);border-left-color:var(--track);background:rgba(216,67,42,0.08)}
+  .aside-foot{margin-top:auto;padding:16px 18px;border-top:1px solid var(--line);font-size:12px;color:var(--chalk-dim)}
+  .aside-foot strong{color:var(--chalk);display:block;margin-bottom:2px}
+  .aside-foot button{margin-top:10px}
+
+  main{flex:1;padding:24px 28px;overflow-x:auto;max-width:1200px}
+  .page{display:none}
+  .page.active{display:block}
+  .page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+  .page-head h2{font-size:26px}
+  .page-head .actions{display:flex;gap:8px;align-items:center}
+
+  /* Stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+  .stat{
+    background:var(--court-2);border:1px solid var(--line);border-radius:10px;padding:16px 18px
+  }
+  .stat .label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--chalk-dim)}
+  .stat .value{font-size:24px;margin-top:6px;font-family:'IBM Plex Mono',monospace}
+
+  /* Table */
+  .card{background:var(--court-2);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;padding:12px 14px;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--chalk-dim);border-bottom:1px solid var(--line);background:var(--court-3)}
+  td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(237,234,224,0.02)}
+  .badge{
+    display:inline-block;padding:3px 8px;border-radius:4px;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px
+  }
+  .badge.ok{background:rgba(76,122,82,.25);color:#8fca96}
+  .badge.warn{background:rgba(231,185,60,.2);color:var(--lane)}
+  .badge.bad{background:rgba(216,67,42,.2);color:var(--track-bright)}
+  .badge.muted{background:rgba(237,234,224,.08);color:var(--chalk-dim)}
+  .empty{padding:40px;text-align:center;color:var(--chalk-dim);font-size:14px}
+
+  /* Modal */
+  .modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+  .modal-bg.show{display:flex}
+  .modal{background:var(--court-2);border:1px solid var(--line);border-radius:12px;padding:24px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto}
+  .modal h3{font-size:20px;margin-bottom:16px}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .hint{font-size:12px;color:var(--chalk-dim);margin-top:4px}
+
+  .toast{
+    position:fixed;bottom:24px;right:24px;background:var(--court-3);border:1px solid var(--line);
+    padding:12px 18px;border-radius:8px;font-size:13px;z-index:80;display:none;box-shadow:0 8px 24px rgba(0,0,0,.4)
+  }
+  .toast.show{display:block}
+  .toast.ok{border-color:var(--ok)}
+  .toast.err{border-color:var(--bad)}
+
+  @media(max-width:800px){
+    body{flex-direction:column}
+    aside{width:100%;height:auto;position:relative;flex-direction:row;flex-wrap:wrap;padding:12px}
+    .aside-brand{border:none;margin:0;padding:0 12px}
+    nav{display:flex;flex-wrap:wrap}
+    nav a{border-left:none;border-bottom:2px solid transparent;padding:8px 12px}
+    nav a.active{border-left:none;border-bottom-color:var(--track)}
+    .aside-foot{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div id="login-screen">
+  <div class="login-card">
+    <h1 class="display">Lane Nine</h1>
+    <p>Admin &amp; Vendor control panel</p>
+    <div class="field"><label>Email</label><input id="login-email" type="email" value="admin@lanenine.com" autocomplete="username"></div>
+    <div class="field"><label>Password</label><input id="login-password" type="password" value="admin123" autocomplete="current-password"></div>
+    <button class="btn block" id="login-btn">Sign in</button>
+    <div class="err" id="login-err"></div>
+    <p class="hint" style="margin-top:16px">Demo admin: admin@lanenine.com / admin123<br>Vendor: vendor1@lanenine.com / vendor123</p>
+  </div>
+</div>
+
+<div id="app">
+  <aside>
+    <div class="aside-brand">
+      <div class="display mark">LANE NINE</div>
+      <div class="sub">CONTROL PANEL</div>
+    </div>
+    <nav id="nav">
+      <a href="#dashboard" data-page="dashboard" class="active">Dashboard</a>
+      <a href="#vendors" data-page="vendors">Vendors</a>
+      <a href="#products" data-page="products">Products</a>
+      <a href="#orders" data-page="orders">Orders</a>
+      <a href="#users" data-page="users">Users</a>
+      <a href="#categories" data-page="categories">Categories</a>
+      <a href="#settings" data-page="settings">Settings</a>
+      <a href="#vendor-panel" data-page="vendor-panel" id="nav-vendor" style="display:none">My Store</a>
+    </nav>
+    <div class="aside-foot">
+      <strong id="who-name">—</strong>
+      <span id="who-role">—</span>
+      <button class="btn ghost sm" id="logout-btn">Log out</button>
+      <div style="margin-top:10px"><a href="/" style="color:var(--chalk-dim);font-size:12px">← Storefront</a></div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Dashboard -->
+    <section class="page active" id="page-dashboard">
+      <div class="page-head"><h2 class="display">Dashboard</h2></div>
+      <div class="stats" id="dash-stats"></div>
+      <div class="card" style="margin-bottom:18px">
+        <table><thead><tr><th>Recent orders</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+        <tbody id="dash-orders"></tbody></table>
+      </div>
+    </section>
+
+    <!-- Vendors -->
+    <section class="page" id="page-vendors">
+      <div class="page-head">
+        <h2 class="display">Vendors</h2>
+        <div class="actions"><button class="btn" id="btn-add-vendor">+ Add vendor</button></div>
+      </div>
+      <div class="card"><table>
+        <thead><tr><th>Store</th><th>Owner</th><th>Status</th><th>Commission</th><th>Products</th><th>Sales</th><th></th></tr></thead>
+        <tbody id="vendors-body"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Products -->
+    <section class="page" id="page-products">
+      <div class="page-head">
+        <h2 class="display">Products</h2>
+        <div class="actions">
+          <input id="product-search" placeholder="Search…" style="background:var(--court-2);border:1px solid var(--line);color:var(--chalk);border-radius:6px;padding:8px 12px;width:180px">
+          <button class="btn" id="btn-add-product">+ Add product</button>
+        </div>
+      </div>
+      <div class="card"><table>
+        <thead><tr><th>Name</th><th>SKU</th><th>Vendor</th><th>Price</th><th>Status</th><th>Stock</th><th></th></tr></thead>
+        <tbody id="products-body"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Orders -->
+    <section class="page" id="page-orders">
+      <div class="page-head"><h2 class="display">Orders</h2></div>
+      <div class="card"><table>
+        <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+        <tbody id="orders-body"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Users -->
+    <section class="page" id="page-users">
+      <div class="page-head"><h2 class="display">Users</h2></div>
+      <div class="card"><table>
+        <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th></th></tr></thead>
+        <tbody id="users-body"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Categories -->
+    <section class="page" id="page-categories">
+      <div class="page-head">
+        <h2 class="display">Categories</h2>
+        <div class="actions"><button class="btn" id="btn-add-cat">+ Add category</button></div>
+      </div>
+      <div class="card"><table>
+        <thead><tr><th>Name</th><th>Slug</th><th>Sort</th><th></th></tr></thead>
+        <tbody id="cats-body"></tbody>
+      </table></div>
+    </section>
+
+    <!-- Settings -->
+    <section class="page" id="page-settings">
+      <div class="page-head"><h2 class="display">Settings</h2></div>
+      <div class="card" style="padding:20px;max-width:480px">
+        <div class="field"><label>Platform name</label><input id="set-name"></div>
+        <div class="field"><label>Default commission rate (0–1)</label><input id="set-commission" type="number" step="0.01" min="0" max="1"></div>
+        <div class="field"><label>Currency</label><input id="set-currency"></div>
+        <div class="field"><label>Free shipping threshold</label><input id="set-ship-free" type="number"></div>
+        <div class="field"><label>Shipping flat fee</label><input id="set-ship-fee" type="number"></div>
+        <button class="btn" id="btn-save-settings">Save settings</button>
+      </div>
+    </section>
+
+    <!-- Vendor self panel -->
+    <section class="page" id="page-vendor-panel">
+      <div class="page-head"><h2 class="display">My Store</h2></div>
+      <div class="stats" id="vendor-stats"></div>
+      <h3 class="display" style="font-size:16px;margin:18px 0 10px;color:var(--chalk-dim)">My products</h3>
+      <div class="card" style="margin-bottom:18px"><table>
+        <thead><tr><th>Name</th><th>SKU</th><th>Price</th><th>Status</th><th>Stock</th></tr></thead>
+        <tbody id="vendor-products-body"></tbody>
+      </table></div>
+      <h3 class="display" style="font-size:16px;margin:18px 0 10px;color:var(--chalk-dim)">My orders</h3>
+      <div class="card"><table>
+        <thead><tr><th>Order</th><th>Items</th><th>Subtotal</th><th>Commission</th><th>Payout</th><th>Status</th></tr></thead>
+        <tbody id="vendor-orders-body"></tbody>
+      </table></div>
+    </section>
+  </main>
+</div>
+
+<!-- Modal -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal-body"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';
+let token = localStorage.getItem('ln_admin_token') || '';
+let me = null;
+let isAdmin = false;
+let cache = { vendors: [], categories: [] };
+
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API + path, { ...opts, headers });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || res.statusText);
+  return data;
+}
+
+function money(n) {
+  return '₹' + Number(n || 0).toLocaleString('en-IN');
+}
+function toast(msg, ok = true) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show ' + (ok ? 'ok' : 'err');
+  setTimeout(() => el.classList.remove('show'), 2800);
+}
+function badge(status) {
+  const s = String(status || '').toLowerCase();
+  let cls = 'muted';
+  if (['active','approved','delivered','confirmed'].includes(s)) cls = 'ok';
+  else if (['pending','processing','shipped','placed'].includes(s)) cls = 'warn';
+  else if (['suspended','rejected','cancelled','refunded','archived'].includes(s)) cls = 'bad';
+  return `<span class="badge ${cls}">${status || '—'}</span>`;
+}
+
+// ── Auth ────────────────────────────────────────────────────────────────────
+async function trySession() {
+  if (!token) return false;
+  try {
+    me = await api('/api/auth/me');
+    return true;
+  } catch {
+    token = ''; localStorage.removeItem('ln_admin_token');
+    return false;
+  }
+}
+
+document.getElementById('login-btn').onclick = async () => {
+  const email = document.getElementById('login-email').value.trim();
+  const password = document.getElementById('login-password').value;
+  const err = document.getElementById('login-err');
+  err.textContent = '';
+  try {
+    const data = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+    if (data.user.role !== 'admin' && data.user.role !== 'vendor') {
+      err.textContent = 'Admin or vendor account required';
+      return;
+    }
+    token = data.token;
+    me = data.user;
+    localStorage.setItem('ln_admin_token', token);
+    enterApp();
+  } catch (e) {
+    err.textContent = e.message;
+  }
+};
+
+document.getElementById('logout-btn').onclick = async () => {
+  try { await api('/api/auth/logout', { method: 'POST' }); } catch {}
+  token = ''; me = null;
+  localStorage.removeItem('ln_admin_token');
+  document.getElementById('app').classList.remove('show');
+  document.getElementById('login-screen').classList.remove('hidden');
+};
+
+function enterApp() {
+  isAdmin = me.role === 'admin';
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app').classList.add('show');
+  document.getElementById('who-name').textContent = me.name;
+  document.getElementById('who-role').textContent = me.role;
+  document.getElementById('nav-vendor').style.display = (me.role === 'vendor' || me.role === 'admin') ? 'block' : 'none';
+
+  // Hide admin-only nav for pure vendors
+  document.querySelectorAll('#nav a').forEach(a => {
+    const page = a.dataset.page;
+    if (!isAdmin && page !== 'vendor-panel' && page !== 'dashboard') {
+      // vendors still see limited dashboard + my store
+      if (['vendors','users','categories','settings'].includes(page)) a.style.display = 'none';
+      else a.style.display = 'block';
+    } else {
+      a.style.display = 'block';
+    }
+  });
+
+  showPage(isAdmin ? 'dashboard' : 'vendor-panel');
+}
+
+// ── Navigation ──────────────────────────────────────────────────────────────
+document.getElementById('nav').addEventListener('click', (e) => {
+  const a = e.target.closest('a[data-page]');
+  if (!a) return;
+  e.preventDefault();
+  showPage(a.dataset.page);
+});
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.page === name));
+  const page = document.getElementById('page-' + name);
+  if (page) page.classList.add('active');
+  loadPage(name);
+}
+
+async function loadPage(name) {
+  try {
+    if (name === 'dashboard') await loadDashboard();
+    if (name === 'vendors') await loadVendors();
+    if (name === 'products') await loadProducts();
+    if (name === 'orders') await loadOrders();
+    if (name === 'users') await loadUsers();
+    if (name === 'categories') await loadCategories();
+    if (name === 'settings') await loadSettings();
+    if (name === 'vendor-panel') await loadVendorPanel();
+  } catch (e) {
+    toast(e.message, false);
+  }
+}
+
+// ── Dashboard ───────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  if (!isAdmin) {
+    document.getElementById('dash-stats').innerHTML = '<div class="empty">Switch to My Store for vendor metrics</div>';
+    document.getElementById('dash-orders').innerHTML = '';
+    return;
+  }
+  const d = await api('/api/admin/dashboard');
+  const s = d.stats;
+  document.getElementById('dash-stats').innerHTML = [
+    ['Revenue', money(s.revenue)],
+    ['Platform fees', money(s.platformFees)],
+    ['Orders', s.orders],
+    ['Products', s.activeProducts + ' / ' + s.products],
+    ['Vendors', s.vendors + (s.pendingVendors ? ` (${s.pendingVendors} pending)` : '')],
+    ['Customers', s.customers],
+  ].map(([l,v]) => `<div class="stat"><div class="label">${l}</div><div class="value">${v}</div></div>`).join('');
+
+  document.getElementById('dash-orders').innerHTML = (d.recentOrders || []).length
+    ? d.recentOrders.map(o => `<tr>
+        <td class="mono">${o.id.slice(0,8)}…</td>
+        <td>${o.shippingAddress?.name || '—'}</td>
+        <td class="mono">${money(o.total)}</td>
+        <td>${badge(o.status)}</td>
+        <td>${new Date(o.createdAt).toLocaleDateString()}</td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" class="empty">No orders yet</td></tr>';
+}
+
+// ── Vendors ─────────────────────────────────────────────────────────────────
+async function loadVendors() {
+  const list = await api('/api/admin/vendors');
+  cache.vendors = list;
+  document.getElementById('vendors-body').innerHTML = list.length ? list.map(v => `<tr>
+    <td><strong>${esc(v.storeName)}</strong><div class="hint">${esc(v.slug)}</div></td>
+    <td>${esc(v.ownerName || '—')}<div class="hint">${esc(v.ownerEmail || '')}</div></td>
+    <td>${badge(v.status)}</td>
+    <td class="mono">${Math.round((v.commissionRate||0)*100)}%</td>
+    <td class="mono">${v.productCount}</td>
+    <td class="mono">${money(v.sales)}</td>
+    <td>
+      <button class="btn ghost sm" onclick='editVendor(${JSON.stringify(v).replace(/'/g,"&#39;")})'>Edit</button>
+    </td>
+  </tr>`).join('') : '<tr><td colspan="7" class="empty">No vendors</td></tr>';
+}
+
+document.getElementById('btn-add-vendor').onclick = () => {
+  openModal(`
+    <h3 class="display">Add vendor</h3>
+    <div class="field"><label>Store name</label><input id="mv-store"></div>
+    <div class="field"><label>Owner name</label><input id="mv-name"></div>
+    <div class="field"><label>Email</label><input id="mv-email" type="email"></div>
+    <div class="field"><label>Password</label><input id="mv-pass" type="password" value="vendor123"></div>
+    <div class="field"><label>Description</label><textarea id="mv-desc"></textarea></div>
+    <div class="field"><label>Commission rate (0–1)</label><input id="mv-comm" type="number" step="0.01" value="0.12"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" id="mv-save">Create</button>
+    </div>
+  `);
+  document.getElementById('mv-save').onclick = async () => {
+    try {
+      await api('/api/admin/vendors', {
+        method: 'POST',
+        body: JSON.stringify({
+          storeName: document.getElementById('mv-store').value,
+          name: document.getElementById('mv-name').value,
+          email: document.getElementById('mv-email').value,
+          password: document.getElementById('mv-pass').value,
+          description: document.getElementById('mv-desc').value,
+          commissionRate: Number(document.getElementById('mv-comm').value),
+        }),
+      });
+      closeModal(); toast('Vendor created'); loadVendors();
+    } catch (e) { toast(e.message, false); }
+  };
+};
+
+function editVendor(v) {
+  openModal(`
+    <h3 class="display">Edit vendor</h3>
+    <div class="field"><label>Store name</label><input id="ev-store" value="${escAttr(v.storeName)}"></div>
+    <div class="field"><label>Description</label><textarea id="ev-desc">${esc(v.description||'')}</textarea></div>
+    <div class="field"><label>Commission rate</label><input id="ev-comm" type="number" step="0.01" value="${v.commissionRate||0.12}"></div>
+    <div class="field"><label>Status</label>
+      <select id="ev-status">
+        ${['pending','approved','suspended','rejected'].map(s =>
+          `<option value="${s}" ${v.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" id="ev-save">Save</button>
+    </div>
+  `);
+  document.getElementById('ev-save').onclick = async () => {
+    try {
+      await api('/api/admin/vendors/' + v.id, {
+        method: 'PATCH',
+        body: JSON.stringify({
+          storeName: document.getElementById('ev-store').value,
+          description: document.getElementById('ev-desc').value,
+          commissionRate: Number(document.getElementById('ev-comm').value),
+          status: document.getElementById('ev-status').value,
+        }),
+      });
+      closeModal(); toast('Vendor updated'); loadVendors();
+    } catch (e) { toast(e.message, false); }
+  };
+}
+
+// ── Products ────────────────────────────────────────────────────────────────
+async function loadProducts(q) {
+  if (!isAdmin) return;
+  const qs = q ? '?q=' + encodeURIComponent(q) : '';
+  const list = await api('/api/admin/products' + qs);
+  if (!cache.vendors.length) cache.vendors = await api('/api/admin/vendors');
+  document.getElementById('products-body').innerHTML = list.length ? list.map(p => {
+    const stock = (p.sizes||[]).reduce((s,x) => s + (x.stock||0), 0);
+    return `<tr>
+      <td><strong>${esc(p.name)}</strong><div class="hint">${esc(p.laneName||'')}</div></td>
+      <td class="mono">${esc(p.sku||'')}</td>
+      <td>${esc(p.vendorName||'—')}</td>
+      <td class="mono">${money(p.price)}</td>
+      <td>${badge(p.status||'active')}</td>
+      <td class="mono">${stock}</td>
+      <td>
+        <button class="btn ghost sm" data-edit='${escAttr(JSON.stringify(p))}' onclick="editProductFromBtn(this)">Edit</button>
+        <button class="btn bad sm" onclick="deleteProduct('${p.id}')">Del</button>
+      </td>
+    </tr>`;
+  }).join('') : '<tr><td colspan="7" class="empty">No products</td></tr>';
+}
+
+document.getElementById('product-search').oninput = (e) => {
+  clearTimeout(window._ps);
+  window._ps = setTimeout(() => loadProducts(e.target.value.trim()), 250);
+};
+
+function editProductFromBtn(btn) {
+  editProduct(JSON.parse(btn.getAttribute('data-edit')));
+}
+
+document.getElementById('btn-add-product').onclick = () => editProduct(null);
+
+function editProduct(p) {
+  const isNew = !p;
+  const vendorOpts = cache.vendors.map(v =>
+    `<option value="${v.id}" ${p && p.vendorId===v.id?'selected':''}>${esc(v.storeName)}</option>`
+  ).join('');
+  const sizesStr = p && p.sizes
+    ? p.sizes.map(s => s.size + ':' + s.stock).join(', ')
+    : 'S:10, M:10, L:10';
+
+  openModal(`
+    <h3 class="display">${isNew ? 'Add' : 'Edit'} product</h3>
+    <div class="field"><label>Name</label><input id="ep-name" value="${escAttr(p?.name||'')}"></div>
+    <div class="row2">
+      <div class="field"><label>SKU</label><input id="ep-sku" value="${escAttr(p?.sku||'')}"></div>
+      <div class="field"><label>Vendor</label><select id="ep-vendor">${vendorOpts}</select></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Price</label><input id="ep-price" type="number" value="${p?.price??''}"></div>
+      <div class="field"><label>Was (optional)</label><input id="ep-was" type="number" value="${p?.was??''}"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Category id (lane)</label><input id="ep-lane" value="${escAttr(p?.lane||'l1')}"></div>
+      <div class="field"><label>Category name</label><input id="ep-laneName" value="${escAttr(p?.laneName||'')}"></div>
+    </div>
+    <div class="field"><label>Sizes (SIZE:STOCK, …)</label><input id="ep-sizes" value="${escAttr(sizesStr)}"></div>
+    <div class="row2">
+      <div class="field"><label>Flag</label><input id="ep-flag" value="${escAttr(p?.flag||'')}" placeholder="new / sale / stock"></div>
+      <div class="field"><label>Status</label>
+        <select id="ep-status">
+          ${['active','draft','archived'].map(s =>
+            `<option value="${s}" ${(p?.status||'active')===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" id="ep-save">Save</button>
+    </div>
+  `);
+
+  document.getElementById('ep-save').onclick = async () => {
+    const sizes = document.getElementById('ep-sizes').value.split(',').map(x => {
+      const [size, stock] = x.trim().split(':');
+      return { size: (size||'').trim(), stock: Number(stock)||0 };
+    }).filter(s => s.size);
+
+    const body = {
+      name: document.getElementById('ep-name').value,
+      sku: document.getElementById('ep-sku').value,
+      vendorId: document.getElementById('ep-vendor').value,
+      price: Number(document.getElementById('ep-price').value),
+      was: document.getElementById('ep-was').value ? Number(document.getElementById('ep-was').value) : null,
+      lane: document.getElementById('ep-lane').value,
+      laneName: document.getElementById('ep-laneName').value,
+      sizes,
+      flag: document.getElementById('ep-flag').value || null,
+      status: document.getElementById('ep-status').value,
+    };
+    try {
+      if (isNew) await api('/api/admin/products', { method: 'POST', body: JSON.stringify(body) });
+      else await api('/api/admin/products/' + p.id, { method: 'PATCH', body: JSON.stringify(body) });
+      closeModal(); toast('Product saved'); loadProducts();
+    } catch (e) { toast(e.message, false); }
+  };
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  try {
+    await api('/api/admin/products/' + id, { method: 'DELETE' });
+    toast('Deleted'); loadProducts();
+  } catch (e) { toast(e.message, false); }
+}
+
+// ── Orders ──────────────────────────────────────────────────────────────────
+async function loadOrders() {
+  if (!isAdmin) return;
+  const list = await api('/api/admin/orders');
+  document.getElementById('orders-body').innerHTML = list.length ? list.map(o => `<tr>
+    <td class="mono">${o.id.slice(0,10)}…</td>
+    <td>${esc(o.customerName||'—')}<div class="hint">${esc(o.customerEmail||'')}</div></td>
+    <td class="mono">${(o.items||[]).length}</td>
+    <td class="mono">${money(o.total)}</td>
+    <td>${esc(o.paymentMethod||'—')}</td>
+    <td>${badge(o.status)}</td>
+    <td>
+      <select class="mono" style="background:var(--court);border:1px solid var(--line);color:var(--chalk);border-radius:4px;padding:4px" onchange="setOrderStatus('${o.id}', this.value)">
+        ${['placed','confirmed','processing','shipped','delivered','cancelled','refunded'].map(s =>
+          `<option value="${s}" ${o.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </td>
+  </tr>`).join('') : '<tr><td colspan="7" class="empty">No orders</td></tr>';
+}
+
+async function setOrderStatus(id, status) {
+  try {
+    await api('/api/admin/orders/' + id, { method: 'PATCH', body: JSON.stringify({ status }) });
+    toast('Order updated');
+  } catch (e) { toast(e.message, false); loadOrders(); }
+}
+
+// ── Users ───────────────────────────────────────────────────────────────────
+async function loadUsers() {
+  if (!isAdmin) return;
+  const list = await api('/api/admin/users');
+  document.getElementById('users-body').innerHTML = list.map(u => `<tr>
+    <td>${esc(u.name)}</td>
+    <td>${esc(u.email)}</td>
+    <td>
+      <select style="background:var(--court);border:1px solid var(--line);color:var(--chalk);border-radius:4px;padding:4px"
+        onchange="setUserField('${u.id}','role',this.value)">
+        ${['customer','vendor','admin'].map(r =>
+          `<option value="${r}" ${u.role===r?'selected':''}>${r}</option>`).join('')}
+      </select>
+    </td>
+    <td>
+      <select style="background:var(--court);border:1px solid var(--line);color:var(--chalk);border-radius:4px;padding:4px"
+        onchange="setUserField('${u.id}','status',this.value)">
+        ${['active','suspended'].map(s =>
+          `<option value="${s}" ${u.status===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </td>
+    <td>${u.createdAt ? new Date(u.createdAt).toLocaleDateString() : '—'}</td>
+    <td></td>
+  </tr>`).join('');
+}
+
+async function setUserField(id, field, value) {
+  try {
+    await api('/api/admin/users/' + id, { method: 'PATCH', body: JSON.stringify({ [field]: value }) });
+    toast('User updated');
+  } catch (e) { toast(e.message, false); loadUsers(); }
+}
+
+// ── Categories ──────────────────────────────────────────────────────────────
+async function loadCategories() {
+  if (!isAdmin) return;
+  const list = await api('/api/admin/categories');
+  cache.categories = list;
+  document.getElementById('cats-body').innerHTML = list.map(c => `<tr>
+    <td>${esc(c.name)}</td>
+    <td class="mono">${esc(c.slug)}</td>
+    <td class="mono">${c.sort}</td>
+    <td><button class="btn bad sm" onclick="deleteCat('${c.id}')">Del</button></td>
+  </tr>`).join('');
+}
+
+document.getElementById('btn-add-cat').onclick = () => {
+  openModal(`
+    <h3 class="display">Add category</h3>
+    <div class="field"><label>Name</label><input id="ec-name"></div>
+    <div class="field"><label>Slug (optional)</label><input id="ec-slug"></div>
+    <div class="modal-actions">
+      <button class="btn ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn" id="ec-save">Create</button>
+    </div>
+  `);
+  document.getElementById('ec-save').onclick = async () => {
+    try {
+      await api('/api/admin/categories', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: document.getElementById('ec-name').value,
+          slug: document.getElementById('ec-slug').value || undefined,
+        }),
+      });
+      closeModal(); toast('Category created'); loadCategories();
+    } catch (e) { toast(e.message, false); }
+  };
+};
+
+async function deleteCat(id) {
+  if (!confirm('Delete category?')) return;
+  try {
+    await api('/api/admin/categories/' + id, { method: 'DELETE' });
+    toast('Deleted'); loadCategories();
+  } catch (e) { toast(e.message, false); }
+}
+
+// ── Settings ────────────────────────────────────────────────────────────────
+async function loadSettings() {
+  if (!isAdmin) return;
+  const s = await api('/api/admin/settings');
+  document.getElementById('set-name').value = s.platformName || '';
+  document.getElementById('set-commission').value = s.defaultCommissionRate ?? 0.12;
+  document.getElementById('set-currency').value = s.currency || 'INR';
+  document.getElementById('set-ship-free').value = s.freeShippingThreshold ?? 3000;
+  document.getElementById('set-ship-fee').value = s.shippingFlatFee ?? 199;
+}
+
+document.getElementById('btn-save-settings').onclick = async () => {
+  try {
+    await api('/api/admin/settings', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        platformName: document.getElementById('set-name').value,
+        defaultCommissionRate: Number(document.getElementById('set-commission').value),
+        currency: document.getElementById('set-currency').value,
+        freeShippingThreshold: Number(document.getElementById('set-ship-free').value),
+        shippingFlatFee: Number(document.getElementById('set-ship-fee').value),
+      }),
+    });
+    toast('Settings saved');
+  } catch (e) { toast(e.message, false); }
+};
+
+// ── Vendor panel ────────────────────────────────────────────────────────────
+async function loadVendorPanel() {
+  try {
+    const dash = await api('/api/vendors/me/dashboard');
+    const s = dash.stats;
+    document.getElementById('vendor-stats').innerHTML = [
+      ['Store', dash.vendor.storeName],
+      ['Status', dash.vendor.status],
+      ['Products', s.activeProducts + ' / ' + s.products],
+      ['Sales', money(s.sales)],
+      ['Commission', money(s.commission)],
+      ['Your payout', money(s.payout)],
+    ].map(([l,v]) => `<div class="stat"><div class="label">${l}</div><div class="value" style="font-size:18px">${v}</div></div>`).join('');
+
+    const products = await api('/api/vendors/me/products');
+    document.getElementById('vendor-products-body').innerHTML = products.length ? products.map(p => {
+      const stock = (p.sizes||[]).reduce((a,x)=>a+(x.stock||0),0);
+      return `<tr>
+        <td>${esc(p.name)}</td><td class="mono">${esc(p.sku||'')}</td>
+        <td class="mono">${money(p.price)}</td><td>${badge(p.status)}</td>
+        <td class="mono">${stock}</td>
+      </tr>`;
+    }).join('') : '<tr><td colspan="5" class="empty">No products</td></tr>';
+
+    const orders = await api('/api/vendors/me/orders');
+    document.getElementById('vendor-orders-body').innerHTML = orders.length ? orders.map(o => `<tr>
+      <td class="mono">${o.id.slice(0,10)}…</td>
+      <td class="mono">${o.items.length}</td>
+      <td class="mono">${money(o.subtotal)}</td>
+      <td class="mono">${money(o.commission)}</td>
+      <td class="mono">${money(o.vendorPayout)}</td>
+      <td>${badge(o.status)}</td>
+    </tr>`).join('') : '<tr><td colspan="6" class="empty">No orders yet</td></tr>';
+  } catch (e) {
+    document.getElementById('vendor-stats').innerHTML =
+      `<div class="empty">${e.message}. Vendors need an approved store profile.</div>`;
+  }
+}
+
+// ── Modal helpers ───────────────────────────────────────────────────────────
+function openModal(html) {
+  document.getElementById('modal-body').innerHTML = html;
+  document.getElementById('modal-bg').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modal-bg').classList.remove('show');
+}
+document.getElementById('modal-bg').onclick = (e) => {
+  if (e.target.id === 'modal-bg') closeModal();
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escAttr(s) {
+  return esc(s).replace(/\n/g, ' ');
+}
+
+// Boot
+(async () => {
+  if (await trySession()) enterApp();
+})();
+</script>
+</body>
+</html>

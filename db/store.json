@@ -1,0 +1,704 @@
+{
+  "products": [
+    {
+      "id": "p1",
+      "lane": "l1",
+      "laneName": "Footwear",
+      "name": "Pacer Trainer",
+      "sku": "LN-SH-101",
+      "price": 6499,
+      "was": null,
+      "flag": "new",
+      "sizes": [
+        {
+          "size": "UK6",
+          "stock": 10
+        },
+        {
+          "size": "UK7",
+          "stock": 10
+        },
+        {
+          "size": "UK8",
+          "stock": 10
+        },
+        {
+          "size": "UK9",
+          "stock": 10
+        },
+        {
+          "size": "UK10",
+          "stock": 8
+        },
+        {
+          "size": "UK11",
+          "stock": 6
+        }
+      ],
+      "vendorId": "v1",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p2",
+      "lane": "l1",
+      "laneName": "Footwear",
+      "name": "Ridgeline Trail Shoe",
+      "sku": "LN-SH-114",
+      "price": 7899,
+      "was": 9299,
+      "flag": "sale",
+      "sizes": [
+        {
+          "size": "UK6",
+          "stock": 6
+        },
+        {
+          "size": "UK7",
+          "stock": 8
+        },
+        {
+          "size": "UK8",
+          "stock": 8
+        },
+        {
+          "size": "UK9",
+          "stock": 6
+        },
+        {
+          "size": "UK10",
+          "stock": 4
+        }
+      ],
+      "vendorId": "v1",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p3",
+      "lane": "l1",
+      "laneName": "Footwear",
+      "name": "Court Classic Low",
+      "sku": "LN-SH-090",
+      "price": 5299,
+      "was": null,
+      "flag": "stock",
+      "sizes": [
+        {
+          "size": "UK6",
+          "stock": 12
+        },
+        {
+          "size": "UK7",
+          "stock": 12
+        },
+        {
+          "size": "UK8",
+          "stock": 12
+        },
+        {
+          "size": "UK9",
+          "stock": 10
+        },
+        {
+          "size": "UK10",
+          "stock": 10
+        },
+        {
+          "size": "UK11",
+          "stock": 8
+        }
+      ],
+      "vendorId": "v1",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p4",
+      "lane": "l1",
+      "laneName": "Footwear",
+      "name": "Slipstream Slide",
+      "sku": "LN-SH-140",
+      "price": 2199,
+      "was": null,
+      "flag": null,
+      "sizes": [
+        {
+          "size": "UK7",
+          "stock": 9
+        },
+        {
+          "size": "UK8",
+          "stock": 9
+        },
+        {
+          "size": "UK9",
+          "stock": 9
+        },
+        {
+          "size": "UK10",
+          "stock": 7
+        }
+      ],
+      "vendorId": "v1",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p5",
+      "lane": "l2",
+      "laneName": "Tops",
+      "name": "Split-Second Tee",
+      "sku": "LN-TP-020",
+      "price": 1299,
+      "was": null,
+      "flag": "new",
+      "sizes": [
+        {
+          "size": "XS",
+          "stock": 10
+        },
+        {
+          "size": "S",
+          "stock": 14
+        },
+        {
+          "size": "M",
+          "stock": 14
+        },
+        {
+          "size": "L",
+          "stock": 12
+        },
+        {
+          "size": "XL",
+          "stock": 8
+        }
+      ],
+      "vendorId": "v2",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p6",
+      "lane": "l2",
+      "laneName": "Tops",
+      "name": "Lane Line Tank",
+      "sku": "LN-TP-034",
+      "price": 1099,
+      "was": null,
+      "flag": null,
+      "sizes": [
+        {
+          "size": "XS",
+          "stock": 8
+        },
+        {
+          "size": "S",
+          "stock": 10
+        },
+        {
+          "size": "M",
+          "stock": 10
+        },
+        {
+          "size": "L",
+          "stock": 6
+        }
+      ],
+      "vendorId": "v2",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p7",
+      "lane": "l2",
+      "laneName": "Tops",
+      "name": "Heavyweight Hoodie",
+      "sku": "LN-TP-055",
+      "price": 3199,
+      "was": 3799,
+      "flag": "sale",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 7
+        },
+        {
+          "size": "M",
+          "stock": 9
+        },
+        {
+          "size": "L",
+          "stock": 9
+        },
+        {
+          "size": "XL",
+          "stock": 5
+        }
+      ],
+      "vendorId": "v2",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p8",
+      "lane": "l3",
+      "laneName": "Bottoms",
+      "name": "Interval Training Short",
+      "sku": "LN-BT-011",
+      "price": 1899,
+      "was": null,
+      "flag": null,
+      "sizes": [
+        {
+          "size": "XS",
+          "stock": 8
+        },
+        {
+          "size": "S",
+          "stock": 10
+        },
+        {
+          "size": "M",
+          "stock": 10
+        },
+        {
+          "size": "L",
+          "stock": 8
+        },
+        {
+          "size": "XL",
+          "stock": 6
+        }
+      ],
+      "vendorId": "v3",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p9",
+      "lane": "l3",
+      "laneName": "Bottoms",
+      "name": "Warm-Up Jogger",
+      "sku": "LN-BT-027",
+      "price": 2699,
+      "was": null,
+      "flag": "stock",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 9
+        },
+        {
+          "size": "M",
+          "stock": 11
+        },
+        {
+          "size": "L",
+          "stock": 9
+        },
+        {
+          "size": "XL",
+          "stock": 6
+        }
+      ],
+      "vendorId": "v3",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p10",
+      "lane": "l4",
+      "laneName": "Outerwear",
+      "name": "Headwind Windbreaker",
+      "sku": "LN-OU-008",
+      "price": 4599,
+      "was": null,
+      "flag": "new",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 6
+        },
+        {
+          "size": "M",
+          "stock": 8
+        },
+        {
+          "size": "L",
+          "stock": 8
+        },
+        {
+          "size": "XL",
+          "stock": 4
+        }
+      ],
+      "vendorId": "v1",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p11",
+      "lane": "l4",
+      "laneName": "Outerwear",
+      "name": "Track Jacket, Full-Zip",
+      "sku": "LN-OU-019",
+      "price": 3999,
+      "was": 4599,
+      "flag": "sale",
+      "sizes": [
+        {
+          "size": "S",
+          "stock": 5
+        },
+        {
+          "size": "M",
+          "stock": 7
+        },
+        {
+          "size": "L",
+          "stock": 7
+        },
+        {
+          "size": "XL",
+          "stock": 4
+        }
+      ],
+      "vendorId": "v1",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p12",
+      "lane": "l5",
+      "laneName": "Accessories",
+      "name": "Lane Nine Cap",
+      "sku": "LN-AC-003",
+      "price": 999,
+      "was": null,
+      "flag": null,
+      "sizes": [
+        {
+          "size": "One Size",
+          "stock": 20
+        }
+      ],
+      "vendorId": "v1",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p13",
+      "lane": "l5",
+      "laneName": "Accessories",
+      "name": "Crew Socks (3-Pack)",
+      "sku": "LN-AC-012",
+      "price": 699,
+      "was": null,
+      "flag": null,
+      "sizes": [
+        {
+          "size": "S/M",
+          "stock": 18
+        },
+        {
+          "size": "L/XL",
+          "stock": 16
+        }
+      ],
+      "vendorId": "v1",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    },
+    {
+      "id": "p14",
+      "lane": "l5",
+      "laneName": "Accessories",
+      "name": "Kit Bag, 28L",
+      "sku": "LN-AC-025",
+      "price": 2299,
+      "was": null,
+      "flag": "stock",
+      "sizes": [
+        {
+          "size": "One Size",
+          "stock": 10
+        }
+      ],
+      "vendorId": "v1",
+      "status": "active",
+      "createdAt": "2026-08-01T00:00:00.000Z"
+    }
+  ],
+  "users": [
+    {
+      "id": "u_admin",
+      "email": "admin@lanenine.com",
+      "name": "Platform Admin",
+      "role": "admin",
+      "passwordHash": "d5c74e285087ddc1e1ea8f0df784409e84553835925b8873ed99d6802b764c641457b34643cf6815b2d07448301a29ae404e968e435966dfa636819eee7fe42c",
+      "passwordSalt": "2aba79e2f59082dda74d3721af7e8628",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "status": "active",
+      "addresses": []
+    },
+    {
+      "id": "u_v1",
+      "email": "vendor1@lanenine.com",
+      "name": "Apex Footwear",
+      "role": "vendor",
+      "passwordHash": "b062eb87008c17a8ed241188591b72458c95bba859b99aca2e2eb02e9251d2730579ba2ab7731f5b5b523aad9a2049b941a2793befcd9a3a4c33eb01abc7eb01",
+      "passwordSalt": "799ffedb3d0d7b15f880559767ddafaf",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "status": "active",
+      "addresses": []
+    },
+    {
+      "id": "u_v2",
+      "email": "vendor2@lanenine.com",
+      "name": "Stride Apparel",
+      "role": "vendor",
+      "passwordHash": "b062eb87008c17a8ed241188591b72458c95bba859b99aca2e2eb02e9251d2730579ba2ab7731f5b5b523aad9a2049b941a2793befcd9a3a4c33eb01abc7eb01",
+      "passwordSalt": "799ffedb3d0d7b15f880559767ddafaf",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "status": "active",
+      "addresses": []
+    },
+    {
+      "id": "u_v3",
+      "email": "vendor3@lanenine.com",
+      "name": "Base Layer Co",
+      "role": "vendor",
+      "passwordHash": "b062eb87008c17a8ed241188591b72458c95bba859b99aca2e2eb02e9251d2730579ba2ab7731f5b5b523aad9a2049b941a2793befcd9a3a4c33eb01abc7eb01",
+      "passwordSalt": "799ffedb3d0d7b15f880559767ddafaf",
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "status": "active",
+      "addresses": []
+    },
+    {
+      "id": "cc1d1cb6-1165-489d-909c-19a5759434f5",
+      "name": "r",
+      "email": "r@gmail.com",
+      "passwordHash": "10ea4d46b14a778f39b8b83a09ce8f15d54c8c9d96eee33d3ea03e509406f73a4cd8717a290a567729f94fde88ba2c60516ad4912b45ab385013bb60710054d9",
+      "passwordSalt": "e0da9ebc9a8b5d40b096f99d504c373c",
+      "role": "customer",
+      "status": "active",
+      "addresses": [],
+      "createdAt": "2026-09-19T09:57:16.244Z"
+    }
+  ],
+  "sessions": {
+    "8ddaba6a94c1ef0b53d458dd38e2746ba892c7da10648d32a75312642a35b94c": {
+      "userId": "u_admin",
+      "familyId": "cad313e2-6275-44aa-a1db-3649a33ae1f5",
+      "createdAt": "2026-12-13T08:31:46.598Z",
+      "lastSeenAt": "2026-12-13T08:31:46.598Z",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:156.0) Gecko/20100101 Firefox/156.0",
+      "revoked": true,
+      "type": "refresh",
+      "expiresAt": "2026-12-14T08:48:11.061Z",
+      "rotatedFrom": null,
+      "generation": 1,
+      "replacedBy": "f736d8080d708e27938a4ec650eeb510dc361fdb355fe5679cc9341173f06a98"
+    },
+    "b3cfd5669259f328a64fed14c529c0040f356aac3e41bf73811f5f2aec4ef27d": {
+      "userId": "u_admin",
+      "familyId": "cad313e2-6275-44aa-a1db-3649a33ae1f5",
+      "createdAt": "2026-12-13T08:48:11.061Z",
+      "lastSeenAt": "2026-12-13T08:48:11.061Z",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:156.0) Gecko/20100101 Firefox/156.0",
+      "revoked": false,
+      "type": "access",
+      "expiresAt": "2026-12-13T09:03:11.061Z"
+    },
+    "f736d8080d708e27938a4ec650eeb510dc361fdb355fe5679cc9341173f06a98": {
+      "userId": "u_admin",
+      "familyId": "cad313e2-6275-44aa-a1db-3649a33ae1f5",
+      "createdAt": "2026-12-13T08:48:11.061Z",
+      "lastSeenAt": "2026-12-13T08:48:11.061Z",
+      "ip": "::ffff:127.0.0.1",
+      "userAgent": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:156.0) Gecko/20100101 Firefox/156.0",
+      "revoked": false,
+      "type": "refresh",
+      "expiresAt": "2026-12-20T08:48:11.061Z",
+      "rotatedFrom": "8ddaba6a94c1ef0b53d458dd38e2746ba892c7da10648d32a75312642a35b94c",
+      "generation": 2
+    }
+  },
+  "carts": {
+    "user:cc1d1cb6-1165-489d-909c-19a5759434f5": {
+      "items": [
+        {
+          "id": "0f635ff3-2845-49f2-9b67-394701aea3f4",
+          "productId": "p2",
+          "size": "UK8",
+          "qty": 1
+        }
+      ],
+      "promo": null
+    },
+    "guest:3ac2aa59-44af-4e47-9149-39b9beead2ee": {
+      "items": [
+        {
+          "id": "ce61b651-a4a0-4ba1-ab0f-fd6413172d21",
+          "productId": "p6",
+          "size": "M",
+          "qty": 1
+        }
+      ],
+      "promo": null
+    },
+    "guest:584c1bf3-6966-4b73-91c0-f15b2cf572d5": {
+      "items": [
+        {
+          "id": "c282dd42-c66d-4866-8feb-eda737ab506a",
+          "productId": "p5",
+          "size": "L",
+          "qty": 1
+        }
+      ],
+      "promo": null
+    }
+  },
+  "orders": [],
+  "payments": [],
+  "vendors": [
+    {
+      "id": "v1",
+      "userId": "u_v1",
+      "storeName": "Apex Footwear",
+      "slug": "apex-footwear",
+      "description": "Performance running and training shoes.",
+      "status": "approved",
+      "commissionRate": 0.12,
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "contactPhone": "+91 98765 00000",
+      "businessType": "brand",
+      "address": {
+        "line1": "12 Lane Road",
+        "city": "Mumbai",
+        "state": "MH",
+        "pincode": "400001",
+        "country": "IN"
+      },
+      "categories": [
+        "Footwear"
+      ],
+      "bank": {
+        "accountName": "Apex Footwear",
+        "accountLast4": "1234",
+        "ifsc": "HDFC0001234"
+      },
+      "onboardingStep": "complete",
+      "onboardingCompletedAt": "2026-08-01T00:00:00.000Z",
+      "submittedAt": "2026-08-01T00:00:00.000Z",
+      "reviewNotes": null,
+      "rejectionReason": null
+    },
+    {
+      "id": "v2",
+      "userId": "u_v2",
+      "storeName": "Stride Apparel",
+      "slug": "stride-apparel",
+      "description": "Tops and training wear built for the lane.",
+      "status": "approved",
+      "commissionRate": 0.15,
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "contactPhone": "+91 98765 00000",
+      "businessType": "brand",
+      "address": {
+        "line1": "12 Lane Road",
+        "city": "Mumbai",
+        "state": "MH",
+        "pincode": "400001",
+        "country": "IN"
+      },
+      "categories": [
+        "Footwear"
+      ],
+      "bank": {
+        "accountName": "Stride Apparel",
+        "accountLast4": "1234",
+        "ifsc": "HDFC0001234"
+      },
+      "onboardingStep": "complete",
+      "onboardingCompletedAt": "2026-08-01T00:00:00.000Z",
+      "submittedAt": "2026-08-01T00:00:00.000Z",
+      "reviewNotes": null,
+      "rejectionReason": null
+    },
+    {
+      "id": "v3",
+      "userId": "u_v3",
+      "storeName": "Base Layer Co",
+      "slug": "base-layer-co",
+      "description": "Bottoms, joggers and base layers.",
+      "status": "approved",
+      "commissionRate": 0.1,
+      "createdAt": "2026-08-01T00:00:00.000Z",
+      "contactPhone": "+91 98765 00000",
+      "businessType": "brand",
+      "address": {
+        "line1": "12 Lane Road",
+        "city": "Mumbai",
+        "state": "MH",
+        "pincode": "400001",
+        "country": "IN"
+      },
+      "categories": [
+        "Footwear"
+      ],
+      "bank": {
+        "accountName": "Base Layer Co",
+        "accountLast4": "1234",
+        "ifsc": "HDFC0001234"
+      },
+      "onboardingStep": "complete",
+      "onboardingCompletedAt": "2026-08-01T00:00:00.000Z",
+      "submittedAt": "2026-08-01T00:00:00.000Z",
+      "reviewNotes": null,
+      "rejectionReason": null
+    }
+  ],
+  "categories": [
+    {
+      "id": "l1",
+      "name": "Footwear",
+      "slug": "footwear",
+      "sort": 1
+    },
+    {
+      "id": "l2",
+      "name": "Tops",
+      "slug": "tops",
+      "sort": 2
+    },
+    {
+      "id": "l3",
+      "name": "Bottoms",
+      "slug": "bottoms",
+      "sort": 3
+    },
+    {
+      "id": "l4",
+      "name": "Accessories",
+      "slug": "accessories",
+      "sort": 4
+    }
+  ],
+  "settings": {
+    "platformName": "Lane Nine",
+    "defaultCommissionRate": 0.12,
+    "currency": "INR",
+    "freeShippingThreshold": 3000,
+    "shippingFlatFee": 199,
+    "payoutEligibleStatuses": [
+      "delivered"
+    ],
+    "minPayoutAmount": 100
+  },
+  "payouts": []
+}

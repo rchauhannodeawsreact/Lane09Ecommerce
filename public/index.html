@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>LANE NINE — Footwear & Apparel</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Anton&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --court:#15150F; --court-2:#1E1F17;
+    --chalk:#EDEAE0; --chalk-dim:#A6A395;
+    --track:#D8432A; --track-bright:#F0603F;
+    --turf:#4C7A52; --lane:#E7B93C;
+    --line: rgba(237,234,224,0.12);
+  }
+  *{box-sizing:border-box;}
+  body{ margin:0; background:var(--court); color:var(--chalk); font-family:'Work Sans',sans-serif; min-height:100vh; }
+  ::selection{ background:var(--track); color:var(--chalk); }
+  .display{ font-family:'Anton',sans-serif; text-transform:uppercase; letter-spacing:0.5px; }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  header{ display:flex; align-items:center; justify-content:space-between; padding:16px 28px; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:30; background:rgba(21,21,15,0.92); backdrop-filter:blur(6px); flex-wrap:wrap; gap:12px; }
+  .brand{ display:flex; align-items:center; gap:12px; }
+  .brand-mark{ width:38px;height:38px;border-radius:50%; border:2px solid var(--track); display:flex;align-items:center;justify-content:center; font-family:'Anton',sans-serif; font-size:16px; color:var(--track); position:relative; }
+  .brand-mark::after{ content:''; position:absolute; inset:-6px; border-radius:50%; border:1px solid var(--line); }
+  .brand-title{ font-size:20px; letter-spacing:1px; }
+  .brand-sub{ font-size:10px; color:var(--chalk-dim); letter-spacing:2px; text-transform:uppercase; margin-top:1px; }
+  .head-actions{ display:flex; align-items:center; gap:10px; }
+  .icon-btn, .bag-btn{ position:relative; background:transparent; border:1px solid var(--line); color:var(--chalk); border-radius:6px; padding:9px 16px; font-family:'Work Sans'; font-size:13px; cursor:pointer; display:flex; align-items:center; gap:8px; font-weight:600; transition:border-color .2s, background .2s; }
+  .icon-btn:hover, .bag-btn:hover{ border-color:var(--track); background:var(--court-2); }
+  .bag-count{ background:var(--track); color:var(--chalk); font-size:11px; min-width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; padding:0 4px; font-family:'IBM Plex Mono'; }
+
+  .hero{ padding:56px 28px 32px; max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; align-items:flex-end; gap:24px; flex-wrap:wrap; }
+  .hero h1{ font-size:clamp(36px,6.5vw,76px); margin:0; line-height:0.92; }
+  .hero h1 .accent{ color:var(--track); }
+  .hero p{ color:var(--chalk-dim); max-width:460px; font-size:14px; line-height:1.6; margin:12px 0 0; }
+  .hero-note{ text-align:right; flex:0 0 auto; }
+  .hero-note .lbl{ font-size:10px; letter-spacing:2px; color:var(--chalk-dim); text-transform:uppercase; }
+  .hero-note .val{ font-family:'IBM Plex Mono'; font-size:13px; color:var(--lane); font-weight:600; }
+
+  .status-bar{ max-width:1200px; margin:0 auto; padding:0 28px; font-size:11.5px; color:var(--chalk-dim); display:flex; align-items:center; gap:8px; min-height:18px; }
+  .status-bar .dot{ width:7px; height:7px; border-radius:50%; background:var(--turf); flex:none; }
+  .status-bar.bad .dot{ background:var(--track-bright); }
+  .err-banner{ max-width:1200px; margin:12px 28px 0; padding:10px 14px; border:1px solid var(--track); border-radius:8px; color:var(--track-bright); font-size:12.5px; display:none; }
+  .err-banner.show{ display:block; }
+
+  .lanes-row{ display:flex; gap:10px; overflow-x:auto; padding:10px 28px 6px; max-width:1200px; margin:0 auto; scrollbar-width:thin; }
+  .lane-chip{ flex:0 0 auto; display:flex; align-items:baseline; gap:8px; background:var(--court-2); border:1px solid var(--line); border-radius:4px; padding:11px 16px; cursor:pointer; transition:border-color .15s, transform .15s; white-space:nowrap; }
+  .lane-chip:hover{ transform:translateY(-2px); }
+  .lane-chip.active{ border-color:var(--track); background:#2a1c17; }
+  .lane-chip .num{ font-family:'IBM Plex Mono'; font-size:11px; color:var(--track); }
+  .lane-chip.active .num{ color:var(--track-bright); }
+  .lane-chip .name{ font-size:12.5px; font-weight:600; letter-spacing:0.5px; text-transform:uppercase; }
+
+  .toolbar{ max-width:1200px; margin:0 auto; padding:14px 28px 0; display:flex; gap:10px; align-items:center; }
+  .search{ flex:1; background:var(--court-2); border:1px solid var(--line); border-radius:6px; padding:11px 14px; color:var(--chalk); font-family:'Work Sans'; font-size:14px; }
+  .search:focus{ outline:none; border-color:var(--track); }
+  .search::placeholder{ color:var(--chalk-dim); }
+
+  .grid{ max-width:1200px; margin:0 auto; padding:22px 28px 70px; display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:20px; }
+  .card{ background:var(--court-2); border:1px solid var(--line); border-radius:10px; overflow:hidden; display:flex; flex-direction:column; transition:border-color .18s, transform .18s; position:relative; }
+  .card:hover{ border-color:var(--track); transform:translateY(-3px); }
+  .art{ height:130px; position:relative; display:flex; align-items:center; justify-content:center; background:linear-gradient(160deg,#242419,#1a1a13); font-family:'Anton',sans-serif; font-size:26px; color:var(--track); opacity:0.85; }
+  .tag{ position:absolute; top:0; right:0; padding:5px 10px 5px 16px; font-family:'IBM Plex Mono'; font-size:10px; font-weight:600; letter-spacing:0.5px; clip-path:polygon(28% 0, 100% 0, 100% 100%, 0 100%); color:var(--court); }
+  .tag.new{ background:var(--lane); } .tag.sale{ background:var(--track-bright); } .tag.stock{ background:var(--turf); color:var(--chalk); } .tag.out{ background:var(--chalk-dim); color:var(--court); }
+  .body{ padding:14px 16px 16px; display:flex; flex-direction:column; gap:8px; flex:1; }
+  .cat-label{ font-size:10px; color:var(--track-bright); letter-spacing:1.5px; text-transform:uppercase; font-weight:600; }
+  .pname{ font-size:15px; font-weight:600; line-height:1.3; }
+  .sku{ font-family:'IBM Plex Mono'; font-size:10.5px; color:var(--chalk-dim); }
+  .prow{ display:flex; align-items:center; justify-content:space-between; margin-top:4px; }
+  .price{ font-family:'IBM Plex Mono'; font-size:15px; font-weight:600; }
+  .price .was{ text-decoration:line-through; color:var(--chalk-dim); font-size:12px; margin-right:6px; }
+  .size-toggle-btn, .add-btn{ background:var(--track); color:var(--chalk); border:none; border-radius:6px; padding:9px 12px; font-weight:700; font-size:12.5px; cursor:pointer; transition:background .15s; letter-spacing:0.3px; text-transform:uppercase; }
+  .size-toggle-btn:hover, .add-btn:hover:not(:disabled){ background:var(--track-bright); }
+  .add-btn.added{ background:var(--turf); }
+  .add-btn:disabled{ opacity:0.4; cursor:not-allowed; }
+  .size-panel{ display:none; margin-top:8px; padding-top:10px; border-top:1px dashed var(--line); }
+  .size-panel.open{ display:block; }
+  .size-panel .lbl{ font-size:10.5px; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:8px; }
+  .size-grid{ display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .size-chip{ border:1px solid var(--line); background:var(--court); color:var(--chalk); font-family:'IBM Plex Mono'; font-size:11.5px; padding:6px 9px; border-radius:5px; cursor:pointer; }
+  .size-chip:hover{ border-color:var(--track); }
+  .size-chip.picked{ border-color:var(--track); background:var(--track); color:var(--chalk); }
+  .size-chip.oos{ opacity:0.35; cursor:not-allowed; text-decoration:line-through; }
+  .empty{ color:var(--chalk-dim); padding:50px; text-align:center; grid-column:1/-1; }
+
+  .overlay{ position:fixed; inset:0; background:rgba(10,10,8,0.6); display:none; align-items:stretch; justify-content:flex-end; z-index:60; }
+  .overlay.open{ display:flex; }
+  .drawer{ width:min(430px,100%); background:var(--court); border-left:1px solid var(--line); height:100%; overflow-y:auto; padding:24px 22px 110px; position:relative; animation:slideIn .22s ease; }
+  @keyframes slideIn{ from{ transform:translateX(24px); opacity:0;} to{ transform:none; opacity:1; } }
+  .drawer h2{ margin:0 0 4px; font-size:24px; }
+  .close-x{ position:absolute; top:22px; right:22px; background:none; border:none; color:var(--chalk-dim); font-size:20px; cursor:pointer; }
+  .close-x:hover{ color:var(--chalk); }
+
+  .bag-item{ display:flex; gap:12px; padding:14px 0; border-bottom:1px solid var(--line); }
+  .bag-item .art2{ width:52px;height:52px;border-radius:8px; background:var(--court-2); display:flex;align-items:center;justify-content:center; flex:none; font-family:'Anton'; color:var(--track); font-size:16px; }
+  .bag-item .info{ flex:1; }
+  .bag-item .info .n{ font-size:14px; font-weight:600; }
+  .bag-item .info .meta{ font-size:11px; color:var(--chalk-dim); margin-top:2px; }
+  .qty-row{ display:flex; align-items:center; gap:8px; margin-top:8px; }
+  .qty-btn{ width:22px;height:22px; border-radius:5px; border:1px solid var(--line); background:var(--court-2); color:var(--chalk); cursor:pointer; font-size:13px; line-height:1; }
+  .qty-btn:hover{ border-color:var(--track); }
+  .bag-item .p{ font-family:'IBM Plex Mono'; font-size:14px; align-self:flex-start; }
+
+  .promo-row{ display:flex; gap:8px; margin-top:16px; }
+  .promo-row input{ flex:1; background:var(--court-2); border:1px solid var(--line); border-radius:6px; padding:10px 12px; color:var(--chalk); font-family:'IBM Plex Mono'; font-size:13px; text-transform:uppercase; }
+  .promo-row button{ background:var(--court-2); border:1px solid var(--line); color:var(--chalk); border-radius:6px; padding:0 16px; font-weight:600; font-size:12.5px; cursor:pointer; }
+  .promo-row button:hover{ border-color:var(--track); }
+  .promo-note{ font-size:11.5px; margin-top:6px; }
+  .promo-note.ok{ color:var(--turf); } .promo-note.err{ color:var(--track-bright); }
+
+  .summary-row{ display:flex; justify-content:space-between; font-size:13.5px; padding:6px 0; color:var(--chalk-dim); }
+  .summary-row.total{ color:var(--chalk); font-size:17px; font-weight:700; border-top:1px solid var(--line); margin-top:8px; padding-top:14px; }
+  .summary-row .v{ font-family:'IBM Plex Mono'; }
+
+  .checkout-btn{ width:100%; background:var(--track); color:var(--chalk); border:none; border-radius:8px; padding:15px; font-size:14px; font-weight:700; cursor:pointer; margin-top:18px; text-transform:uppercase; letter-spacing:0.5px; }
+  .checkout-btn:disabled{ opacity:0.35; cursor:not-allowed; }
+  .checkout-btn:hover:not(:disabled){ background:var(--track-bright); }
+
+  .tabs{ display:flex; gap:4px; background:var(--court-2); border:1px solid var(--line); border-radius:8px; padding:4px; margin-bottom:18px; }
+  .tab-btn{ flex:1; background:none; border:none; color:var(--chalk-dim); font-family:'Work Sans'; font-weight:600; font-size:12.5px; padding:9px; border-radius:6px; cursor:pointer; text-transform:uppercase; letter-spacing:0.4px; }
+  .tab-btn.active{ background:var(--track); color:var(--chalk); }
+  .field{ margin-bottom:12px; }
+  .field label{ display:block; font-size:11px; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:0.8px; margin-bottom:6px; }
+  .field input{ width:100%; background:var(--court-2); border:1px solid var(--line); border-radius:6px; padding:10px 12px; color:var(--chalk); font-family:'Work Sans'; font-size:14px; }
+  .field input:focus{ outline:none; border-color:var(--track); }
+  .field-row{ display:flex; gap:10px; } .field-row .field{ flex:1; }
+  .form-submit{ width:100%; background:var(--track); color:var(--chalk); border:none; border-radius:8px; padding:12px; font-weight:700; font-size:13.5px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px; margin-top:4px; }
+  .form-submit:hover{ background:var(--track-bright); }
+  .form-submit:disabled{ opacity:0.5; cursor:not-allowed; }
+  .form-note{ font-size:11.5px; margin-top:8px; }
+  .form-note.err{ color:var(--track-bright); } .form-note.ok{ color:var(--turf); }
+  .profile-card{ background:var(--court-2); border:1px solid var(--line); border-radius:10px; padding:16px; margin-bottom:18px; }
+  .profile-card .name{ font-size:17px; font-weight:700; }
+  .profile-card .email{ font-size:12.5px; color:var(--chalk-dim); margin-top:2px; }
+  .link-btn{ background:none; border:none; color:var(--track-bright); font-size:12px; font-weight:600; cursor:pointer; padding:0; text-decoration:underline; }
+  .section-title{ font-size:12px; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:1px; margin:20px 0 10px; display:flex; justify-content:space-between; align-items:center; }
+  .addr-card{ border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:10px; cursor:pointer; position:relative; }
+  .addr-card:hover{ border-color:var(--track); }
+  .addr-card.picked{ border-color:var(--track); background:#241a15; }
+  .addr-card .lbl{ font-size:11px; color:var(--track-bright); text-transform:uppercase; font-weight:700; letter-spacing:0.5px; }
+  .addr-card .txt{ font-size:13px; margin-top:4px; line-height:1.5; }
+  .addr-card .del{ position:absolute; top:10px; right:10px; background:none; border:none; color:var(--chalk-dim); cursor:pointer; font-size:14px; }
+  .addr-card .del:hover{ color:var(--track-bright); }
+  .pay-option{ border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:10px; cursor:pointer; display:flex; align-items:center; gap:10px; }
+  .pay-option:hover{ border-color:var(--track); }
+  .pay-option.picked{ border-color:var(--track); background:#241a15; }
+  .pay-option .radio{ width:16px; height:16px; border-radius:50%; border:2px solid var(--chalk-dim); flex:none; position:relative; }
+  .pay-option.picked .radio{ border-color:var(--track); }
+  .pay-option.picked .radio::after{ content:''; position:absolute; inset:2px; border-radius:50%; background:var(--track); }
+  .pay-option .lbl{ font-size:13.5px; font-weight:600; } .pay-option .sub{ font-size:11px; color:var(--chalk-dim); }
+  .step-progress{ display:flex; gap:6px; margin-bottom:18px; }
+  .step-progress .seg{ flex:1; height:3px; border-radius:2px; background:var(--line); }
+  .step-progress .seg.done{ background:var(--track); }
+  .step-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+  .step-head .back{ background:none; border:none; color:var(--chalk-dim); font-size:12.5px; cursor:pointer; }
+  .step-head .back:hover{ color:var(--chalk); }
+  .step-head h3{ margin:0; font-size:16px; }
+  .review-block{ border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin-bottom:12px; }
+  .review-block .k{ font-size:10.5px; color:var(--chalk-dim); text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+  .review-block .v{ font-size:13.5px; line-height:1.5; }
+  .order-row{ border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+  .order-row .top{ display:flex; justify-content:space-between; font-size:13px; margin-bottom:4px; }
+  .order-row .meta{ font-size:11.5px; color:var(--chalk-dim); }
+  .guest-note{ background:var(--court-2); border:1px solid var(--line); border-radius:10px; padding:16px; text-align:center; }
+  .guest-note p{ color:var(--chalk-dim); font-size:13px; margin:0 0 12px; }
+
+  .confirm-modal{ display:none; position:fixed; inset:0; z-index:70; align-items:center; justify-content:center; background:rgba(10,10,8,0.68); }
+  .confirm-modal.open{ display:flex; }
+  .confirm-card{ background:var(--court-2); border:1px solid var(--track); border-radius:14px; padding:38px 30px; width:min(380px,90%); text-align:center; position:relative; }
+  .bib{ width:84px;height:84px;border-radius:50%; margin:0 auto 16px; border:3px solid var(--track); display:flex; align-items:center; justify-content:center; }
+  .bib .n{ font-family:'IBM Plex Mono'; font-size:18px; font-weight:600; color:var(--track); }
+  .confirm-card h3{ margin:0 0 6px; font-size:22px; }
+  .confirm-card .order-id{ color:var(--lane); font-weight:700; font-family:'IBM Plex Mono'; font-size:18px; margin:8px 0 4px; }
+  .confirm-card p{ color:var(--chalk-dim); font-size:13px; margin:0 0 20px; }
+  .confirm-card button{ background:var(--track); color:var(--chalk); border:none; border-radius:8px; padding:12px 22px; font-weight:700; cursor:pointer; font-size:13px; text-transform:uppercase; letter-spacing:0.5px; }
+
+  .loading-screen{ display:flex; align-items:center; justify-content:center; min-height:60vh; color:var(--chalk-dim); font-family:'IBM Plex Mono'; font-size:13px; }
+
+  @media (max-width:640px){
+    header{ padding:14px 16px; }
+    .hero, .toolbar, .grid, .lanes-row, .status-bar{ padding-left:16px; padding-right:16px; }
+    .hero{ padding-top:40px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">09</div>
+    <div><div class="brand-title display">LANE NINE</div><div class="brand-sub">connected to your backend</div></div>
+  </div>
+  <div class="head-actions">
+    <button class="icon-btn" id="accountBtn">ACCOUNT</button>
+    <button class="bag-btn" id="bagBtn">BAG <span class="bag-count" id="bagCount">0</span></button>
+  </div>
+</header>
+
+<section class="hero">
+  <div>
+    <h1 class="display">RUN YOUR<br><span class="accent">OWN LANE.</span></h1>
+    <p>This page talks to your Express backend for real — products, accounts, and checkout all go over the network, and payment is a genuine Razorpay transaction in test mode.</p>
+  </div>
+  <div class="hero-note"><div class="lbl">Backend</div><div class="val mono" id="backendStatus">checking…</div></div>
+</section>
+
+<div class="status-bar" id="statusBar"></div>
+<div class="err-banner" id="errBanner"></div>
+
+<div id="mainApp" style="display:none;">
+  <div class="lanes-row" id="lanesRow"></div>
+  <div class="toolbar"><input class="search" id="searchInput" placeholder="Search shoes, tops, gear…"></div>
+  <div class="grid" id="grid"></div>
+</div>
+<div class="loading-screen" id="loadingScreen">connecting to the backend…</div>
+
+<div class="overlay" id="bagOverlay">
+  <div class="drawer">
+    <button class="close-x" id="closeBag">✕</button>
+    <h2 class="display">YOUR BAG</h2>
+    <div id="bagItems"></div>
+    <div id="bagSummary"></div>
+  </div>
+</div>
+
+<div class="overlay" id="accountOverlay">
+  <div class="drawer">
+    <button class="close-x" id="closeAccount">✕</button>
+    <h2 class="display" id="accountTitle">ACCOUNT</h2>
+    <div id="accountBody"></div>
+  </div>
+</div>
+
+<div class="confirm-modal" id="confirmModal">
+  <div class="confirm-card">
+    <div class="bib"><span class="n mono" id="bibNum">000</span></div>
+    <h3 class="display">PERSONAL BEST</h3>
+    <div class="order-id mono" id="orderId">LN-0000</div>
+    <p id="confirmNote">Your order is placed.</p>
+    <button id="confirmClose">Back to the lane</button>
+  </div>
+</div>
+
+<script>
+// =====================================================================
+// This file is meant to be SERVED BY THE BACKEND (see server.js — it's
+// mounted with express.static). Open it via http://localhost:4000 once
+// `npm start` is running, not as a standalone file — it calls the API
+// with relative paths (/api/...), so it needs to be same-origin with
+// the Express server to work, and Razorpay Checkout needs a real
+// browser tab (not a sandboxed preview) to load its script.
+// =====================================================================
+
+const lanes = [
+  { id:'l1', name:'Footwear', num:'01' }, { id:'l2', name:'Tops', num:'02' },
+  { id:'l3', name:'Bottoms', num:'03' }, { id:'l4', name:'Outerwear', num:'04' },
+  { id:'l5', name:'Accessories', num:'05' },
+];
+function laneOf(id){ return lanes.find(l=>l.id===id); }
+function fmt(n){ return '₹' + Number(n).toLocaleString('en-IN'); }
+
+// ---------------- API CLIENT ----------------
+// Persist login across refreshes (users + sessions live in db/store.json on the server).
+const AUTH_TOKEN_KEY = 'ln_storefront_token';
+const REFRESH_TOKEN_KEY = 'ln_storefront_refresh';
+const SESSION_KEY = 'ln_session_id';
+let sessionId = localStorage.getItem(SESSION_KEY) || null;
+let authToken = localStorage.getItem(AUTH_TOKEN_KEY) || null;
+let refreshToken = localStorage.getItem(REFRESH_TOKEN_KEY) || null;
+
+function persistSession() {
+  if (sessionId) localStorage.setItem(SESSION_KEY, sessionId);
+  else localStorage.removeItem(SESSION_KEY);
+}
+function persistAuth() {
+  if (authToken) localStorage.setItem(AUTH_TOKEN_KEY, authToken);
+  else localStorage.removeItem(AUTH_TOKEN_KEY);
+  if (refreshToken) localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+  else localStorage.removeItem(REFRESH_TOKEN_KEY);
+}
+
+async function tryRefresh(){
+  if(!refreshToken) return false;
+  const res = await fetch('/api/auth/refresh', {
+    method:'POST',
+    headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ refreshToken })
+  });
+  const data = await res.json().catch(()=>({}));
+  if(!res.ok){ authToken=null; refreshToken=null; persistAuth(); return false; }
+  authToken = data.accessToken || data.token;
+  refreshToken = data.refreshToken;
+  persistAuth();
+  return true;
+}
+
+async function api(path, options={}){
+  const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
+  if(authToken) headers['Authorization'] = 'Bearer ' + authToken;
+  if(sessionId) headers['x-session-id'] = sessionId;
+
+  let res = await fetch(path, Object.assign({}, options, { headers }));
+  const newSid = res.headers.get('x-session-id');
+  if(newSid) { sessionId = newSid; persistSession(); }
+
+  let data = null;
+  try { data = await res.json(); } catch(e){ /* no body */ }
+  if(res.status===401 && refreshToken && !options._retried && path.indexOf('/api/auth/')!==0){
+    const ok = await tryRefresh();
+    if(ok) return api(path, Object.assign({}, options, { _retried:true }));
+  }
+  if(!res.ok) throw new Error((data && data.error) || `Request failed (${res.status})`);
+  return data;
+}
+
+function setStatus(text, bad){
+  const bar = document.getElementById('statusBar');
+  bar.className = 'status-bar' + (bad ? ' bad' : '');
+  bar.innerHTML = `<span class="dot"></span><span>${text}</span>`;
+}
+function showError(msg){
+  const banner = document.getElementById('errBanner');
+  banner.textContent = msg;
+  banner.classList.add('show');
+  setTimeout(()=> banner.classList.remove('show'), 5000);
+}
+
+// ---------------- STATE ----------------
+let state = {
+  products: [], user: null, cart: { items: [], subtotal:0, discount:0, shipping:0, total:0, promo:null },
+  orders: [], activeLane: 'all', search: '',
+  openSizePanel: null, picked: {},
+  accountTab: 'login', accountEditing: false, authMsg: null, addressFormOpen: false,
+  checkout: null, // { step, addressId, method, payment:{status,...} }
+};
+
+// ---------------- INIT ----------------
+async function init(){
+  wireStatic();
+  try {
+    const health = await api('/api/health');
+    document.getElementById('backendStatus').textContent = health.razorpayConfigured ? 'connected · razorpay ready' : 'connected · razorpay keys missing';
+    if(!health.razorpayConfigured){
+      showError('Backend is up, but RAZORPAY_KEY_ID/SECRET aren\u2019t set in .env yet — card/UPI payment will fail until you add them.');
+    }
+    state.products = await api('/api/products');
+    state.cart = await api('/api/cart');
+    if (authToken) {
+      try {
+        state.user = await api('/api/auth/me');
+        state.orders = await api('/api/orders');
+      } catch (e) {
+        // Token expired or store was reset — clear local session
+        authToken = null;
+        persistAuth();
+        state.user = null;
+        state.orders = [];
+      }
+    } else {
+      state.user = null;
+    }
+    setStatus('live — talking to ' + location.origin);
+  } catch(e) {
+    console.error(e);
+    document.getElementById('backendStatus').textContent = 'unreachable';
+    setStatus('Could not reach the backend API.', true);
+    showError('Could not reach the backend at ' + location.origin + '. Make sure `npm start` is running and you opened this page from the server (not as a local file).');
+  }
+  document.getElementById('loadingScreen').style.display = 'none';
+  document.getElementById('mainApp').style.display = 'block';
+  renderLanes(); renderGrid(); updateBagCount();
+}
+
+// ---------------- LANES / GRID ----------------
+function renderLanes(){
+  const row = document.getElementById('lanesRow');
+  const chips = [{id:'all', name:'All lanes', num:'00'}, ...lanes];
+  row.innerHTML = chips.map(c=>`
+    <div class="lane-chip ${state.activeLane===c.id?'active':''}" data-lane="${c.id}">
+      <span class="num mono">${c.num}</span><span class="name">${c.name}</span>
+    </div>`).join('');
+  row.querySelectorAll('.lane-chip').forEach(el=>{
+    el.addEventListener('click', ()=>{ state.activeLane = el.dataset.lane; renderLanes(); renderGrid(); });
+  });
+}
+
+function totalStock(p){ return p.sizes.reduce((a,s)=>a+s.stock,0); }
+
+function renderGrid(){
+  const grid = document.getElementById('grid');
+  let list = state.products.filter(p =>
+    (state.activeLane==='all' || p.lane===state.activeLane) &&
+    p.name.toLowerCase().includes(state.search.toLowerCase())
+  );
+  if(list.length===0){ grid.innerHTML = `<div class="empty">Nothing matches “${state.search}”.</div>`; return; }
+
+  grid.innerHTML = list.map(p=>{
+    const lane = laneOf(p.lane);
+    const picked = state.picked[p.id];
+    const panelOpen = state.openSizePanel === p.id;
+    const soldOut = totalStock(p) === 0;
+    const pickedEntry = picked ? p.sizes.find(s=>s.size===picked) : null;
+    const pickedOOS = pickedEntry && pickedEntry.stock<=0;
+    let flag = p.flag; if(soldOut) flag = 'out';
+    return `
+      <div class="card">
+        <div class="art">${flag?`<div class="tag ${flag}">${flag==='new'?'NEW':flag==='sale'?'SALE':flag==='out'?'SOLD OUT':'IN STOCK'}</div>`:''}${lane.name[0]}</div>
+        <div class="body">
+          <div class="cat-label">${lane.name}</div>
+          <div class="pname">${p.name}</div>
+          <div class="sku">${p.sku}</div>
+          <div class="prow">
+            <div class="price mono">${p.was?`<span class="was">${fmt(p.was)}</span>`:''}${fmt(p.price)}</div>
+            <button class="size-toggle-btn" data-id="${p.id}" ${soldOut?'disabled':''}>${panelOpen?'Close':(soldOut?'Sold out':'Select size')}</button>
+          </div>
+          <div class="size-panel ${panelOpen?'open':''}">
+            <div class="lbl">Size</div>
+            <div class="size-grid">${p.sizes.map(s=>`<div class="size-chip ${picked===s.size?'picked':''} ${s.stock<=0?'oos':''}" data-id="${p.id}" data-size="${s.size}">${s.size}</div>`).join('')}</div>
+            <button class="add-btn" data-id="${p.id}" ${(!picked||pickedOOS)?'disabled':''} style="width:100%;">${pickedOOS?'Out of stock':(picked?'Add to bag':'Pick a size')}</button>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+
+  grid.querySelectorAll('.size-toggle-btn').forEach(btn=>{
+    if(btn.disabled) return;
+    btn.addEventListener('click', ()=>{ state.openSizePanel = state.openSizePanel===btn.dataset.id?null:btn.dataset.id; renderGrid(); });
+  });
+  grid.querySelectorAll('.size-chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{ if(chip.classList.contains('oos')) return; state.picked[chip.dataset.id]=chip.dataset.size; renderGrid(); });
+  });
+  grid.querySelectorAll('.add-btn').forEach(btn=>{
+    if(btn.disabled) return;
+    btn.addEventListener('click', ()=> addToBag(btn.dataset.id, state.picked[btn.dataset.id]));
+  });
+}
+
+// ---------------- BAG ----------------
+async function addToBag(productId, size){
+  try {
+    state.cart = await api('/api/cart/items', { method:'POST', body: JSON.stringify({ productId, size, qty:1 }) });
+    updateBagCount(); renderBag();
+    renderGrid();
+  } catch(e){ showError(e.message); }
+}
+async function changeQty(itemId, delta, currentQty){
+  try {
+    const qty = currentQty + delta;
+    state.cart = qty <= 0
+      ? await api(`/api/cart/items/${itemId}`, { method:'DELETE' })
+      : await api(`/api/cart/items/${itemId}`, { method:'PATCH', body: JSON.stringify({ qty }) });
+    updateBagCount(); renderBag();
+  } catch(e){ showError(e.message); }
+}
+function updateBagCount(){
+  const count = (state.cart.items||[]).reduce((a,i)=>a+i.qty,0);
+  document.getElementById('bagCount').textContent = count;
+}
+
+function renderBag(){
+  const wrap = document.getElementById('bagItems'), summary = document.getElementById('bagSummary');
+  if(state.checkout){ wrap.innerHTML=''; summary.innerHTML = renderCheckoutStep(); wireCheckoutStep(); return; }
+
+  const items = state.cart.items || [];
+  if(items.length===0){ wrap.innerHTML = `<div class="empty" style="padding:30px 0;">Your bag is empty.</div>`; summary.innerHTML=''; return; }
+
+  wrap.innerHTML = items.map(i=>`
+    <div class="bag-item">
+      <div class="art2">${i.name[0]}</div>
+      <div class="info">
+        <div class="n">${i.name}</div>
+        <div class="meta">Size ${i.size} · SKU ${i.sku||''}</div>
+        <div class="qty-row">
+          <button class="qty-btn" data-id="${i.itemId}" data-q="${i.qty}" data-d="-1">−</button>
+          <span class="mono">${i.qty}</span>
+          <button class="qty-btn" data-id="${i.itemId}" data-q="${i.qty}" data-d="1">+</button>
+        </div>
+      </div>
+      <div class="p mono">${fmt(i.lineTotal)}</div>
+    </div>`).join('');
+  wrap.querySelectorAll('.qty-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=> changeQty(btn.dataset.id, parseInt(btn.dataset.d), parseInt(btn.dataset.q)));
+  });
+  renderSummary();
+}
+
+function renderSummary(){
+  const c = state.cart;
+  const loggedIn = !!state.user;
+  document.getElementById('bagSummary').innerHTML = `
+    <div class="promo-row">
+      <input id="promoInput" placeholder="Promo code" value="${c.promo||''}" ${c.promo?'disabled':''}>
+      <button id="promoBtn">${c.promo?'Remove':'Apply'}</button>
+    </div>
+    <div style="margin-top:16px;">
+      <div class="summary-row"><span>Subtotal</span><span class="v">${fmt(c.subtotal)}</span></div>
+      ${c.promo?`<div class="summary-row"><span>Promo (${c.promo})</span><span class="v">−${fmt(c.discount)}</span></div>`:''}
+      <div class="summary-row"><span>Shipping</span><span class="v">${c.shipping===0?'Free':fmt(c.shipping)}</span></div>
+      <div class="summary-row total"><span>Total</span><span class="v">${fmt(c.total)}</span></div>
+    </div>
+    ${!loggedIn?`<div class="guest-note" style="margin-top:14px;"><p>Log in to check out — your bag will carry over.</p></div>`:''}
+    <button class="checkout-btn" id="checkoutBtn" ${c.subtotal===0?'disabled':''}>${loggedIn?'Complete order':'Log in to check out'}</button>`;
+
+  document.getElementById('promoBtn').addEventListener('click', async ()=>{
+    try {
+      state.cart = c.promo
+        ? await api('/api/cart/promo', { method:'DELETE' })
+        : await api('/api/cart/promo', { method:'POST', body: JSON.stringify({ code: document.getElementById('promoInput').value.trim() }) });
+      renderBag();
+    } catch(e){ showError(e.message); }
+  });
+  document.getElementById('checkoutBtn').addEventListener('click', beginCheckout);
+}
+
+// ---------------- CHECKOUT ----------------
+function beginCheckout(){
+  if(!state.user){
+    state.accountTab = 'login';
+    state.authMsg = { ok:false, text:'Log in or create an account to check out.' };
+    renderAccount();
+    document.getElementById('bagOverlay').classList.remove('open');
+    document.getElementById('accountOverlay').classList.add('open');
+    return;
+  }
+  state.checkout = {
+    step: 'address',
+    addressId: state.user.addresses.length ? state.user.addresses[0].id : null,
+    method: null,
+    payment: null,
+    newAddressOpen: state.user.addresses.length === 0,
+  };
+  renderBag();
+}
+
+function stepProgressHtml(idx){
+  const steps=['address','payment','review'];
+  return `<div class="step-progress">${steps.map((s,i)=>`<div class="seg ${i<=idx?'done':''}"></div>`).join('')}</div>`;
+}
+function renderAddressForm(prefix){
+  return `
+    <div class="field"><label>Label</label><input id="${prefix}AddrLabel" placeholder="Home / Work"></div>
+    <div class="field"><label>Address line 1</label><input id="${prefix}AddrLine1" placeholder="House no., street"></div>
+    <div class="field"><label>Address line 2 (optional)</label><input id="${prefix}AddrLine2" placeholder="Area, landmark"></div>
+    <div class="field-row"><div class="field"><label>City</label><input id="${prefix}AddrCity"></div><div class="field"><label>State</label><input id="${prefix}AddrState"></div></div>
+    <div class="field-row"><div class="field"><label>Pincode</label><input id="${prefix}AddrPin" maxlength="6"></div><div class="field"><label>Phone</label><input id="${prefix}AddrPhone" maxlength="10"></div></div>
+    <button class="form-submit" id="${prefix}AddrSave" type="button" style="margin-bottom:16px;">Save address</button>`;
+}
+async function submitAddressForm(prefix){
+  const line1=document.getElementById(`${prefix}AddrLine1`).value.trim();
+  const city=document.getElementById(`${prefix}AddrCity`).value.trim();
+  const st=document.getElementById(`${prefix}AddrState`).value.trim();
+  const pin=document.getElementById(`${prefix}AddrPin`).value.trim();
+  const phone=document.getElementById(`${prefix}AddrPhone`).value.trim();
+  const label=document.getElementById(`${prefix}AddrLabel`).value.trim()||'Home';
+  const line2=document.getElementById(`${prefix}AddrLine2`).value.trim();
+  if(!line1||!city||!st||!pin||!phone){ showError('Fill in address line 1, city, state, pincode, and phone.'); return false; }
+  try {
+    state.user = await api('/api/auth/me/addresses', { method:'POST', body: JSON.stringify({ label, line1, line2, city, state:st, pincode:pin, phone }) });
+    const newest = state.user.addresses[state.user.addresses.length-1];
+    if(state.checkout) state.checkout.addressId = newest.id;
+    return true;
+  } catch(e){ showError(e.message); return false; }
+}
+async function deleteAddress(id){
+  try { state.user = await api(`/api/auth/me/addresses/${id}`, { method:'DELETE' }); } catch(e){ showError(e.message); }
+}
+
+// --- Razorpay: this loads the REAL widget from Razorpay's CDN. If you're
+// previewing this file inside a sandboxed viewer, that script may be
+// blocked and window.Razorpay will stay undefined — open the page from
+// your running server (http://localhost:4000) in a normal browser tab
+// for the real flow to work. ---
+let razorpayScriptPromise = null;
+function loadRazorpayScript(){
+  if(razorpayScriptPromise) return razorpayScriptPromise;
+  razorpayScriptPromise = new Promise((resolve)=>{
+    if(window.Razorpay){ resolve(true); return; }
+    const s = document.createElement('script');
+    s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.onload = ()=>resolve(true);
+    s.onerror = ()=>resolve(false);
+    document.body.appendChild(s);
+    setTimeout(()=>resolve(!!window.Razorpay), 5000);
+  });
+  return razorpayScriptPromise;
+}
+
+async function payWithRazorpay(){
+  state.checkout.payment = { status:'processing' };
+  renderBag();
+
+  let order;
+  try {
+    order = await api('/api/payments/razorpay/create-order', { method:'POST', body: JSON.stringify({ amount: state.cart.total }) });
+  } catch(e){
+    state.checkout.payment = { status:'failed', failureReason: e.message };
+    renderBag();
+    return;
+  }
+
+  const scriptOk = await loadRazorpayScript();
+  if(!scriptOk){
+    state.checkout.payment = { status:'failed', failureReason: 'Could not load Razorpay\u2019s checkout script (blocked by this preview). Open this page from your running backend in a real browser tab.' };
+    renderBag();
+    return;
+  }
+
+  const rzp = new window.Razorpay({
+    key: order.keyId,
+    amount: Math.round(order.amount * 100),
+    currency: order.currency,
+    name: 'Lane Nine',
+    description: 'Order payment',
+    order_id: order.razorpayOrderId,
+    theme: { color: '#D8432A' },
+    handler: async function(response){
+      try {
+        const verified = await api('/api/payments/razorpay/verify', {
+          method: 'POST',
+          body: JSON.stringify({
+            paymentId: order.paymentId,
+            razorpay_order_id: response.razorpay_order_id,
+            razorpay_payment_id: response.razorpay_payment_id,
+            razorpay_signature: response.razorpay_signature,
+          }),
+        });
+        state.checkout.payment = { status:'succeeded', id: verified.id, method:'razorpay', razorpayPaymentId: verified.razorpayPaymentId, amount: verified.amount };
+      } catch(e){
+        state.checkout.payment = { status:'failed', failureReason: e.message };
+      }
+      renderBag();
+    },
+    modal: {
+      ondismiss: function(){
+        state.checkout.payment = { status:'failed', failureReason: 'Payment window closed before completing.' };
+        renderBag();
+      },
+    },
+  });
+  rzp.on('payment.failed', function(resp){
+    state.checkout.payment = { status:'failed', failureReason: (resp.error && resp.error.description) || 'Payment failed.' };
+    renderBag();
+  });
+  rzp.open();
+}
+
+async function payWithCod(){
+  state.checkout.payment = { status:'processing' };
+  renderBag();
+  try {
+    const payment = await api('/api/payments/cod/create', { method:'POST', body: JSON.stringify({ amount: state.cart.total }) });
+    state.checkout.payment = { status:'succeeded', id: payment.id, method:'cod', amount: payment.amount };
+  } catch(e){
+    state.checkout.payment = { status:'failed', failureReason: e.message };
+  }
+  renderBag();
+}
+
+// --- UPI QR: generates a real, scannable Razorpay UPI QR code and polls
+// for payment. No card details, no modal — the customer just scans with
+// whatever UPI app they already have. See routes/upi-qr.js on the backend. ---
+function stopQrPolling(){
+  if(state.checkout && state.checkout.qrPollHandle){
+    clearInterval(state.checkout.qrPollHandle);
+    state.checkout.qrPollHandle = null;
+  }
+}
+function startQrPolling(paymentId){
+  stopQrPolling();
+  state.checkout.qrPollHandle = setInterval(async ()=>{
+    if(!state.checkout || !state.checkout.payment || state.checkout.payment.id !== paymentId){ stopQrPolling(); return; }
+    try {
+      const status = await api(`/api/payments/upi-qr/${paymentId}/status`);
+      if(status.status === 'succeeded'){
+        stopQrPolling();
+        state.checkout.payment = { status:'succeeded', id: status.id, method:'upi_qr', razorpayPaymentId: status.razorpayPaymentId, amount: status.amount };
+        renderBag();
+      } else if(status.status === 'failed'){
+        stopQrPolling();
+        state.checkout.payment = { status:'failed', failureReason: status.failureReason === 'expired' ? 'The QR code expired before payment came through.' : (status.failureReason || 'Payment failed.') };
+        renderBag();
+      }
+      // else still active/unpaid — keep polling silently, no re-render needed
+    } catch(e){
+      // transient network hiccup while polling — just retry on the next tick
+    }
+  }, 3000);
+}
+async function payWithUpiQr(){
+  state.checkout.payment = { status:'processing' };
+  renderBag();
+  try {
+    const qr = await api('/api/payments/upi-qr/create', { method:'POST', body: JSON.stringify({ amount: state.cart.total }) });
+    state.checkout.payment = { status:'awaiting_scan', id: qr.paymentId, method:'upi_qr', imageUrl: qr.imageUrl, expiresAt: qr.expiresAt };
+    renderBag();
+    startQrPolling(qr.paymentId);
+  } catch(e){
+    state.checkout.payment = { status:'failed', failureReason: e.message };
+    renderBag();
+  }
+}
+
+function renderCheckoutStep(){
+  const u = state.user; if(!u || !state.checkout) return '';
+  const steps=['address','payment','review']; const idx=steps.indexOf(state.checkout.step);
+
+  if(state.checkout.step==='address'){
+    return `
+      ${stepProgressHtml(idx)}
+      <div class="step-head"><button class="back" id="ckBack">‹ Back to bag</button><h3>Shipping address</h3></div>
+      ${u.addresses.length===0?`<p style="color:var(--chalk-dim); font-size:12.5px; margin:-6px 0 12px;">No saved addresses yet — add one below.</p>`:''}
+      ${u.addresses.map(a=>`
+        <div class="addr-card ${state.checkout.addressId===a.id?'picked':''}" data-addr="${a.id}">
+          <button class="del" data-del-addr="${a.id}">✕</button>
+          <div class="lbl">${a.label}</div>
+          <div class="txt">${a.line1}${a.line2?', '+a.line2:''}<br>${a.city}, ${a.state} ${a.pincode}<br>${a.phone}</div>
+        </div>`).join('')}
+      ${state.checkout.newAddressOpen?renderAddressForm('ck'):`<button class="link-btn" id="ckAddAddrToggle">+ Add a new address</button>`}
+      <button class="checkout-btn" id="ckAddressNext" ${!state.checkout.addressId?'disabled':''} style="margin-top:18px;">Continue to payment</button>`;
+  }
+
+  if(state.checkout.step==='payment'){
+    const options=[
+      {id:'razorpay',lbl:'Card / Netbanking / Wallet',sub:'via Razorpay Checkout — real gateway, test mode'},
+      {id:'upi_qr',lbl:'UPI — scan & pay',sub:'Real QR code, pay with any UPI app'},
+      {id:'cod',lbl:'Cash on Delivery',sub:'Pay when it arrives'},
+    ];
+    const method = state.checkout.method, pay = state.checkout.payment, processing = pay&&pay.status==='processing';
+    const awaitingScan = pay&&pay.status==='awaiting_scan';
+
+    let qrHtml = '';
+    if(method==='upi_qr' && awaitingScan){
+      qrHtml = `
+        <div style="text-align:center; margin-top:14px;">
+          <img src="${pay.imageUrl}" alt="UPI QR code" style="width:200px; height:200px; border-radius:10px; background:#fff; padding:10px;">
+          <p style="font-size:12px; color:var(--chalk-dim); margin-top:10px;">Scan with any UPI app — PhonePe, Google Pay, Paytm, or your bank's app. Expires in 15 minutes.</p>
+        </div>`;
+    } else if(method==='upi_qr' && !pay){
+      qrHtml = `<p style="font-size:12.5px; color:var(--chalk-dim); margin-top:12px;">Generates a real, scannable UPI QR code for this order — no card details needed here.</p>`;
+    }
+
+    let statusHtml='';
+    if(processing) statusHtml = `<div class="form-note">Processing…</div>`;
+    else if(awaitingScan) statusHtml = `<div class="form-note">Waiting for payment — scan the QR above with your phone.</div>`;
+    else if(pay&&pay.status==='failed') statusHtml = `<div class="form-note err">${pay.failureReason||'Payment failed.'}</div>`;
+    else if(pay&&pay.status==='succeeded') statusHtml = `<div class="form-note ok">Payment successful${pay.method==='cod'?' — cash on delivery authorized':''}.</div>`;
+
+    const showPayBtn = method && (!pay || pay.status==='failed');
+    const payBtnLabel = method==='razorpay' ? `Pay ${fmt(state.cart.total)} with Razorpay`
+      : method==='upi_qr' ? `Generate QR to pay ${fmt(state.cart.total)}`
+      : 'Confirm Cash on Delivery';
+
+    return `
+      ${stepProgressHtml(idx)}
+      <div class="step-head"><button class="back" id="ckBack">‹ Back</button><h3>Payment method</h3></div>
+      ${options.map(o=>`
+        <div class="pay-option ${method===o.id?'picked':''}" data-pay="${o.id}" ${processing||awaitingScan?'style="pointer-events:none; opacity:0.6;"':''}>
+          <div class="radio"></div><div><div class="lbl">${o.lbl}</div><div class="sub">${o.sub}</div></div>
+        </div>`).join('')}
+      ${qrHtml}
+      ${statusHtml}
+      ${showPayBtn?`<button class="checkout-btn" id="ckPayBtn" ${processing?'disabled':''} style="margin-top:6px;">${processing?'Processing…':payBtnLabel}</button>`:''}
+      ${pay&&pay.status==='succeeded'?`<button class="checkout-btn" id="ckPaymentNext" style="margin-top:6px;">Review order</button>`:''}`;
+  }
+
+  const addr = u.addresses.find(a=>a.id===state.checkout.addressId);
+  const c = state.cart, pay = state.checkout.payment;
+  const payLabel = state.checkout.method==='razorpay' ? 'Card / Netbanking / Wallet (Razorpay)'
+    : state.checkout.method==='upi_qr' ? 'UPI (scanned QR)'
+    : 'Cash on Delivery';
+  return `
+    ${stepProgressHtml(idx)}
+    <div class="step-head"><button class="back" id="ckBack">‹ Back</button><h3>Review order</h3></div>
+    <div class="review-block"><div class="k">Ship to</div><div class="v">${addr.label} — ${addr.line1}${addr.line2?', '+addr.line2:''}, ${addr.city}, ${addr.state} ${addr.pincode}<br>${addr.phone}</div></div>
+    <div class="review-block"><div class="k">Payment</div><div class="v">${payLabel} — <span style="color:var(--turf);">${state.checkout.method==='cod'?'authorized':'paid'}</span></div></div>
+    <div class="review-block"><div class="k">Items</div><div class="v">${(state.cart.items||[]).map(i=>`${i.name} (${i.size}) ×${i.qty}`).join('<br>')}</div></div>
+    <div style="margin-top:6px;">
+      <div class="summary-row"><span>Subtotal</span><span class="v">${fmt(c.subtotal)}</span></div>
+      ${c.promo?`<div class="summary-row"><span>Promo (${c.promo})</span><span class="v">−${fmt(c.discount)}</span></div>`:''}
+      <div class="summary-row"><span>Shipping</span><span class="v">${c.shipping===0?'Free':fmt(c.shipping)}</span></div>
+      <div class="summary-row total"><span>Total</span><span class="v">${fmt(c.total)}</span></div>
+    </div>
+    <button class="checkout-btn" id="ckPlaceOrder" style="margin-top:14px;">Place order</button>`;
+}
+
+function wireCheckoutStep(){
+  const back = document.getElementById('ckBack');
+  if(back) back.addEventListener('click', ()=>{
+    const steps=['address','payment','review']; const idx=steps.indexOf(state.checkout.step);
+    if(state.checkout.step==='payment') stopQrPolling();
+    if(idx===0) state.checkout=null; else state.checkout.step = steps[idx-1];
+    renderBag();
+  });
+
+  if(state.checkout.step==='address'){
+    document.querySelectorAll('.addr-card').forEach(card=>{
+      card.addEventListener('click', (e)=>{ if(e.target.closest('.del')) return; state.checkout.addressId = card.dataset.addr; renderBag(); });
+    });
+    document.querySelectorAll('[data-del-addr]').forEach(btn=>{
+      btn.addEventListener('click', async (e)=>{
+        e.stopPropagation();
+        const was = state.checkout.addressId===btn.dataset.delAddr;
+        await deleteAddress(btn.dataset.delAddr);
+        if(was) state.checkout.addressId=null;
+        renderBag();
+      });
+    });
+    const toggle = document.getElementById('ckAddAddrToggle');
+    if(toggle) toggle.addEventListener('click', ()=>{ state.checkout.newAddressOpen=true; renderBag(); });
+    const save = document.getElementById('ckAddrSave');
+    if(save) save.addEventListener('click', async ()=>{ if(await submitAddressForm('ck')){ state.checkout.newAddressOpen=false; renderBag(); } });
+    const next = document.getElementById('ckAddressNext');
+    if(next) next.addEventListener('click', ()=>{ state.checkout.step='payment'; renderBag(); });
+  }
+
+  if(state.checkout.step==='payment'){
+    const pay = state.checkout.payment, processing = pay&&pay.status==='processing', awaitingScan = pay&&pay.status==='awaiting_scan';
+    if(!processing && !awaitingScan){
+      document.querySelectorAll('.pay-option').forEach(opt=>{
+        opt.addEventListener('click', ()=>{
+          if(state.checkout.method !== opt.dataset.pay){
+            stopQrPolling();
+            state.checkout.method = opt.dataset.pay;
+            state.checkout.payment = null;
+            renderBag();
+          }
+        });
+      });
+    }
+    const payBtn = document.getElementById('ckPayBtn');
+    if(payBtn) payBtn.addEventListener('click', ()=>{
+      if(state.checkout.method==='razorpay') payWithRazorpay();
+      else if(state.checkout.method==='upi_qr') payWithUpiQr();
+      else payWithCod();
+    });
+    const next = document.getElementById('ckPaymentNext');
+    if(next) next.addEventListener('click', ()=>{ state.checkout.step='review'; renderBag(); });
+  }
+
+  if(state.checkout.step==='review') document.getElementById('ckPlaceOrder').addEventListener('click', completeOrder);
+}
+
+async function completeOrder(){
+  const pay = state.checkout.payment;
+  if(!pay || pay.status!=='succeeded'){ showError('Complete payment before placing the order.'); return; }
+  stopQrPolling();
+  try {
+    const order = await api('/api/orders/checkout', { method:'POST', body: JSON.stringify({ addressId: state.checkout.addressId, paymentId: pay.id }) });
+    state.orders.unshift(order);
+    state.cart = await api('/api/cart');
+    state.products = await api('/api/products');
+    state.checkout = null; state.picked = {}; state.openSizePanel = null;
+
+    document.getElementById('bibNum').textContent = String(Math.floor(100+Math.random()*900));
+    document.getElementById('orderId').textContent = order.id;
+    document.getElementById('confirmNote').textContent = `${order.items.reduce((a,i)=>a+i.qty,0)} item(s) · ${fmt(order.total)} total. Dispatch within 24 hours.`;
+    document.getElementById('confirmModal').classList.add('open');
+    document.getElementById('bagOverlay').classList.remove('open');
+    updateBagCount(); renderGrid(); renderBag();
+  } catch(e){ showError(e.message); }
+}
+
+// ---------------- AUTH ----------------
+async function doSignup(){
+  const name=document.getElementById('signupName').value.trim();
+  const email=document.getElementById('signupEmail').value.trim();
+  const password=document.getElementById('signupPassword').value;
+  try {
+    const result = await api('/api/auth/signup', { method:'POST', body: JSON.stringify({ name, email, password }) });
+    await onAuthed(result);
+  } catch(e){ state.authMsg={ok:false,text:e.message}; renderAccount(); }
+}
+async function doLogin(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const password=document.getElementById('loginPassword').value;
+  try {
+    const result = await api('/api/auth/login', { method:'POST', body: JSON.stringify({ email, password }) });
+    await onAuthed(result);
+  } catch(e){ state.authMsg={ok:false,text:e.message}; renderAccount(); }
+}
+async function onAuthed(result){
+  authToken = result.accessToken || result.token;
+  refreshToken = result.refreshToken || null;
+  persistAuth();
+  state.user = result.user;
+  state.cart = await api('/api/cart');
+  state.orders = await api('/api/orders');
+  state.authMsg = null; state.accountTab = 'login'; state.checkout = null;
+  updateBagCount(); renderGrid(); renderAccount(); renderBag();
+  document.getElementById('accountOverlay').classList.remove('open');
+}
+async function doLogout(){
+  try {
+    await api('/api/auth/logout', {
+      method:'POST',
+      body: JSON.stringify({ refreshToken: refreshToken || undefined })
+    });
+  } catch(e){ /* ignore */ }
+  authToken = null;
+  refreshToken = null;
+  persistAuth();
+  state.user = null; state.orders = [];
+  state.cart = await api('/api/cart');
+  state.checkout = null;
+  updateBagCount(); renderGrid(); renderAccount(); renderBag();
+}
+
+function renderAccount(){
+  const title = document.getElementById('accountTitle'), body = document.getElementById('accountBody');
+  const u = state.user;
+  if(!u){
+    title.textContent = 'ACCOUNT';
+    body.innerHTML = `
+      <div class="tabs">
+        <button class="tab-btn ${state.accountTab==='login'?'active':''}" id="tabLogin">Log in</button>
+        <button class="tab-btn ${state.accountTab==='signup'?'active':''}" id="tabSignup">Sign up</button>
+      </div>
+      ${state.authMsg?`<div class="form-note ${state.authMsg.ok?'ok':'err'}" style="margin-bottom:12px;">${state.authMsg.text}</div>`:''}
+      ${state.accountTab==='login'?`
+        <div class="field"><label>Email</label><input id="loginEmail" type="email"></div>
+        <div class="field"><label>Password</label><input id="loginPassword" type="password"></div>
+        <button class="form-submit" id="loginSubmit">Log in</button>`:`
+        <div class="field"><label>Name</label><input id="signupName"></div>
+        <div class="field"><label>Email</label><input id="signupEmail" type="email"></div>
+        <div class="field"><label>Password</label><input id="signupPassword" type="password" placeholder="At least 6 characters"></div>
+        <button class="form-submit" id="signupSubmit">Create account</button>`}`;
+    document.getElementById('tabLogin').addEventListener('click', ()=>{ state.accountTab='login'; state.authMsg=null; renderAccount(); });
+    document.getElementById('tabSignup').addEventListener('click', ()=>{ state.accountTab='signup'; state.authMsg=null; renderAccount(); });
+    if(state.accountTab==='login') document.getElementById('loginSubmit').addEventListener('click', doLogin);
+    else document.getElementById('signupSubmit').addEventListener('click', doSignup);
+    return;
+  }
+
+  title.textContent = 'MY ACCOUNT';
+  body.innerHTML = `
+    <div class="profile-card"><div class="name">${u.name}</div><div class="email">${u.email}</div></div>
+    <div class="section-title"><span>Saved addresses</span>${!state.addressFormOpen?`<button class="link-btn" id="addAddrToggle">+ Add</button>`:''}</div>
+    ${state.addressFormOpen?renderAddressForm('acc'):''}
+    ${u.addresses.length===0 && !state.addressFormOpen?`<p style="color:var(--chalk-dim); font-size:12.5px;">No saved addresses yet.</p>`:''}
+    ${u.addresses.map(a=>`
+      <div class="addr-card" style="cursor:default;">
+        <button class="del" data-del-addr="${a.id}">✕</button>
+        <div class="lbl">${a.label}</div><div class="txt">${a.line1}${a.line2?', '+a.line2:''}<br>${a.city}, ${a.state} ${a.pincode}<br>${a.phone}</div>
+      </div>`).join('')}
+    <div class="section-title"><span>Order history</span></div>
+    ${state.orders.length===0?`<div class="empty" style="padding:20px 0;">No orders yet.</div>`:state.orders.map(o=>`
+      <div class="order-row">
+        <div class="top"><span class="mono">${o.id}</span><span class="mono">${fmt(o.total)}</span></div>
+        <div class="meta">${new Date(o.createdAt).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})} · ${o.items.reduce((a,i)=>a+i.qty,0)} item(s) · ${o.paymentMethod}</div>
+      </div>`).join('')}
+    <button class="icon-btn" id="logoutBtn" style="width:100%; margin-top:18px; justify-content:center;">Log out</button>`;
+
+  const addToggle = document.getElementById('addAddrToggle');
+  if(addToggle) addToggle.addEventListener('click', ()=>{ state.addressFormOpen=true; renderAccount(); });
+  const accSave = document.getElementById('accAddrSave');
+  if(accSave) accSave.addEventListener('click', async ()=>{ if(await submitAddressForm('acc')){ state.addressFormOpen=false; renderAccount(); } });
+  document.querySelectorAll('[data-del-addr]').forEach(btn=> btn.addEventListener('click', async ()=>{ await deleteAddress(btn.dataset.delAddr); renderAccount(); }));
+  document.getElementById('logoutBtn').addEventListener('click', doLogout);
+}
+
+// ---------------- STATIC WIRING ----------------
+function wireStatic(){
+  document.getElementById('searchInput').addEventListener('input', (e)=>{ state.search=e.target.value; renderGrid(); });
+  document.getElementById('bagBtn').addEventListener('click', ()=>{ renderBag(); document.getElementById('bagOverlay').classList.add('open'); });
+  document.getElementById('closeBag').addEventListener('click', ()=> document.getElementById('bagOverlay').classList.remove('open'));
+  document.getElementById('bagOverlay').addEventListener('click', (e)=>{ if(e.target.id==='bagOverlay') e.currentTarget.classList.remove('open'); });
+  document.getElementById('accountBtn').addEventListener('click', ()=>{ renderAccount(); document.getElementById('accountOverlay').classList.add('open'); });
+  document.getElementById('closeAccount').addEventListener('click', ()=> document.getElementById('accountOverlay').classList.remove('open'));
+  document.getElementById('accountOverlay').addEventListener('click', (e)=>{ if(e.target.id==='accountOverlay') e.currentTarget.classList.remove('open'); });
+  document.getElementById('confirmClose').addEventListener('click', ()=> document.getElementById('confirmModal').classList.remove('open'));
+}
+
+init();
+</script>
+</body>
+</html>
